@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, cpSync, mkdirSync, readFileSync, rmSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
-const games = ['fighter', 'rts', 'boxing', 'shooter', 'tycoon']
+const games = ['fighter', 'rts', 'boxing', 'shooter', 'tycoon', 'racing']
 const output = 'dist'
 rmSync(output, { recursive: true, force: true })
 cpSync('site', output, { recursive: true })

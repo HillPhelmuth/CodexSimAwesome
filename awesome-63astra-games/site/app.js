@@ -34,6 +34,13 @@ const games = [
     'midway.png',
     'Design a theme park, build rides and keep the crowds coming back.',
   ],
+  [
+    'racing',
+    'Awesome Racing',
+    'Racing',
+    'pass.png',
+    'Choose your car and take on a rival across three routes, from desert straights to icy mountain turns.',
+  ],
 ].map(([id, title, genre, image, description]) => ({ id, title, genre, image, description }))
 
 const paths = {

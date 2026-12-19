@@ -1,0 +1,80 @@
+@import '@fontsource/anton/latin-400.css';
+@import '@fontsource/barlow/latin-600.css';
+@import '@fontsource/barlow/latin-700.css';
+@import '@fontsource/barlow-condensed/latin-600.css';
+@import '@fontsource/barlow-condensed/latin-700.css';
+@import '@fontsource/barlow-condensed/latin-800-italic.css';
+:root {
+  --lime: #e0ff37;
+  --dim: #b8bfca;
+  --line: #f0f5ff39;
+  --heading: 'Barlow Condensed', sans-serif;
+  font:
+    600 clamp(13px, 1.15vw, 21px) Barlow,
+    sans-serif;
+  color: white;
+  background: #05080e;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  overflow: hidden;
+  user-select: none;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.65rem;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    transform 0.18s;
+}
+button:hover {
+  color: var(--lime);
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 4px;
+}
+button:active {
+  transform: scale(0.95);
+}
+button svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+small,
+.eyebrow,
+.drag,
+.help,
+.engine {
+  font:
+    700 0.8rem Barlow,
+    sans-serif;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+small {
+  color: var(--dim);
+  display: block;
+}
+em,
+i {
+  font-style: normal;
+}

@@ -1,0 +1,15 @@
+AWESOME RACING
+Sound credits
+
+Maserati GranTurismo S Exhaust by lmartins
+https://commons.wikimedia.org/wiki/File:Maserati_GranTurismo_S_Exhaust.ogg
+The game loops and crossfades part of the recording as an idle layer.
+
+Car Engine Loops by Vinish.Dev
+https://vinish.dev/free-sound-effects/car-engine-loops
+V12 Supercar, Turbo, V6 Sport and V8 Rev loops
+
+All five audio assets are licensed under Creative Commons Attribution 4.0 International.
+https://creativecommons.org/licenses/by/4.0/
+The game changes playback rates, filters and mixes these sounds with synthesized audio.
+No endorsement is implied.

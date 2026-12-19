@@ -12,7 +12,9 @@ const types = {
   '.webp': 'image/webp',
   '.woff2': 'font/woff2',
   '.mp3': 'audio/mpeg',
+  '.ogg': 'audio/ogg',
   '.wav': 'audio/wav',
+  '.txt': 'text/plain; charset=utf-8',
   '.glb': 'model/gltf-binary',
 }
 export const server = createServer((req, res) => {
