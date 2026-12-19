@@ -1,0 +1,11 @@
+{
+  "name": "awesome-63astra-games",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.js",
+    "dev": "npm run build && npm run preview",
+    "preview": "node preview.js",
+    "test": "node test.js"
+  }
+}

@@ -1,0 +1,574 @@
+.battle:has(.inspector) {
+  --dock: clamp(174px, 21.5vh, 210px);
+  --plans: clamp(225px, 30vh, 288px);
+}
+.battle .bottom {
+  align-items: flex-end;
+}
+.battle .rightStack {
+  height: var(--dock);
+}
+.battle .inspector {
+  max-width: 1130px;
+  min-width: 0;
+  display: flex;
+  gap: 14px;
+  padding: 12px 15px;
+}
+.battle .inspector.construction {
+  height: var(--plans);
+}
+.planning .notice {
+  bottom: calc(var(--plans) + var(--gap) * 2);
+  pointer-events: none;
+}
+.inspector .details {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  width: 30%;
+  max-width: 285px;
+  min-width: 213px;
+  padding: 0 13px 0 0;
+  height: 100%;
+  border-right: 1px solid #aac1d432;
+}
+.inspector .details p {
+  font: 400 12px/1.38 'IBM Plex Sans';
+  color: #c0d4e1;
+  margin: 0;
+}
+.inspector .details strong,
+.foreign strong {
+  font: 600 22px/1.08 var(--cond);
+  letter-spacing: 0.5px;
+}
+.inspector .details small {
+  font: 600 12px/1 var(--cond);
+  margin: 0 0 3px;
+  letter-spacing: 1.55px;
+}
+.details .condition {
+  display: block;
+  font: 500 12px 'IBM Plex Sans';
+  color: #8edbc5;
+  margin: 3px 0 0;
+}
+.details .bad,
+.details .requirement {
+  color: #ffb798;
+}
+.facts .slow {
+  color: #ffb48a;
+}
+.identity,
+.lineTitle,
+.facts,
+.costs,
+.utilities,
+.foreign,
+.inspector .price,
+.costs span,
+.facts span,
+.squad,
+.slots,
+.tile .role,
+.vital {
+  display: flex;
+  align-items: center;
+}
+.lineTitle {
+  justify-content: space-between;
+}
+.identity {
+  gap: 11px;
+}
+.identity .miniature {
+  width: clamp(48px, 7vh, 74px);
+}
+.intro,
+.preview {
+  gap: 13px;
+}
+.homeInfo small {
+  letter-spacing: 2px;
+}
+.inspector .details.intro,
+.inspector .details.preview {
+  gap: 9px;
+}
+.facts,
+.costs {
+  gap: 9px;
+  font: 500 14px var(--cond);
+  color: #d4e4f1;
+  flex-wrap: wrap;
+}
+.facts svg,
+.costs svg {
+  color: #a6c1d6;
+  width: 13px;
+  height: 13px;
+}
+.facts span,
+.costs span,
+.price {
+  gap: 4px;
+  white-space: nowrap;
+}
+.inspector .price,
+.price svg {
+  color: #f2c789;
+}
+.vital {
+  gap: 9px;
+  font: 500 13px/1 var(--cond);
+  letter-spacing: 0.5px;
+  font-variant-numeric: tabular-nums;
+}
+.vital > div,
+.queueBar {
+  background: #425661;
+  height: 5px;
+  flex: 1;
+}
+.vital i,
+.queueBar i {
+  display: block;
+  height: 100%;
+  background: var(--brass);
+}
+.foreign {
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--dim);
+}
+.foreign svg {
+  color: var(--brass);
+}
+.inspector .plans,
+.shortcuts,
+.trainingCards {
+  display: grid;
+  min-width: 0;
+  height: 100%;
+  gap: 6px;
+  flex: 1;
+}
+.plans {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, 1fr);
+}
+.panel button.tile,
+.panel .shortcut {
+  min-width: 0;
+  padding: 4px 6px;
+  border: 1px solid #93aec449;
+  gap: 7px;
+  position: relative;
+  justify-content: start;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 105px 79px at 17% 49%, #85b4d634, #607fa311 76%),
+    linear-gradient(110deg, #42627824, #24394e0f);
+}
+.tile .miniature {
+  width: clamp(46px, 6.8vh, 76px);
+}
+.tileText {
+  min-width: 0;
+  text-align: left;
+}
+.tile strong,
+.shortcut strong {
+  display: block;
+  font: 600 clamp(15px, 1.24vw, 20px)/1.1 var(--cond);
+  letter-spacing: 0.2px;
+}
+.tile .role,
+.shortcut > span:last-child {
+  font-size: 12px;
+  color: #adc5d6;
+  gap: 4px;
+  line-height: 1.2;
+}
+.tile .costs {
+  margin-top: 3px;
+}
+.tile .owned {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font: 500 12px var(--cond);
+  color: #a1bccf;
+}
+.panel .tile.locked {
+  cursor: help;
+}
+.tile.locked .miniature {
+  filter: grayscale(0.75);
+  opacity: 0.6;
+}
+.tile.locked .role {
+  color: #f2b693;
+}
+.tile strong,
+.tile .role,
+.shortcut strong {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.tile.on,
+.tile:focus-visible,
+.panel .tile:hover,
+.panel .shortcut:hover {
+  box-shadow: inset 0 0 20px #dab55f21;
+}
+.shortcuts,
+.trainingCards {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+.panel .shortcut,
+.panel .trainingCards .tile {
+  flex-direction: column;
+  justify-content: center;
+  background-position: center;
+  gap: 5px;
+}
+.shortcut .miniature {
+  width: clamp(56px, 8vh, 92px);
+}
+.panel .trainingCards .tile:only-child,
+.panel .trainingCards .tile:nth-last-child(2):first-child,
+.panel .trainingCards:has(> :nth-child(2):last-child) .tile {
+  flex-direction: row;
+  gap: 17px;
+}
+.trainingCards .tile .role,
+.trainingCards .tile .costs {
+  justify-content: center;
+}
+.trainingCards .tileText {
+  text-align: center;
+}
+.trainingCards .tile {
+  padding: 4px;
+  gap: 2px;
+  max-height: 100%;
+  min-height: 0;
+}
+.trainingCards .tile .miniature {
+  width: clamp(40px, 6vh, 68px);
+}
+.trainingCards .tile:only-child .miniature {
+  width: 80px;
+}
+.recruit {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 7px;
+  flex: 1;
+  min-width: 0;
+}
+.trainingCards {
+  min-height: 0;
+  height: auto;
+}
+.utilities {
+  justify-content: end;
+  gap: 6px;
+  min-height: 30px;
+}
+.utilities > span {
+  margin-right: auto;
+  color: var(--dim);
+  font-size: 12px;
+}
+.panel .utilities .action {
+  flex-direction: row;
+  gap: 5px;
+  padding: 5px 10px;
+  font-size: 14px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.panel .utilities .action svg {
+  height: 15px;
+  width: 15px;
+}
+.panel .utilities .action em {
+  position: static;
+  color: var(--brass);
+}
+.trainingQueue {
+  font: 500 14px var(--cond);
+  color: var(--brass);
+}
+.slots {
+  gap: 4px;
+}
+.queueBar {
+  margin: 4px 0;
+}
+.slots > span,
+.squad button {
+  width: 14%;
+  aspect-ratio: 1;
+  border: 1px solid #647f9580;
+  background: #2e4b6244;
+}
+.slots .miniature {
+  width: 100%;
+}
+.squad {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.panel .squad button {
+  position: relative;
+  padding: 1px;
+  width: 18%;
+  max-width: 46px;
+}
+.squad .miniature {
+  width: 100%;
+}
+.panel .squad b {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  padding: 0 3px;
+  background: #0b1b29;
+  font: 500 14px var(--cond);
+  color: var(--brass);
+}
+.inspector .commands {
+  min-width: 0;
+  grid-auto-rows: minmax(0, 1fr);
+}
+.inspector .commands .action {
+  background: linear-gradient(#83b6d51c, #47779814);
+  gap: 6px;
+}
+.inspector .action.on {
+  background-color: #dca56229;
+}
+@media (max-width: 1350px) {
+  .inspector .details {
+    min-width: 201px;
+    width: 29%;
+    padding-right: 8px;
+  }
+  .battle .inspector {
+    gap: 9px;
+    padding: 11px;
+  }
+  .tile .owned {
+    display: none;
+  }
+  .tile .miniature {
+    width: 46px;
+  }
+  .panel button.tile {
+    gap: 3px;
+  }
+  .tile .role,
+  .shortcut > span:last-child {
+    font-size: 11px;
+  }
+  .tile .costs {
+    gap: 5px;
+    font-size: 13px;
+  }
+  .panel .utilities .action {
+    padding: 5px;
+  }
+  .battle .bottom .map {
+    width: 202px;
+    aspect-ratio: auto;
+  }
+  .inspector .details p {
+    font-size: 11.5px;
+  }
+  .battle .rightStack {
+    width: 208px;
+  }
+}
+@media (max-width: 1190px) {
+  .inspector .details {
+    width: 185px;
+    min-width: 0;
+  }
+  .inspector .details strong {
+    font-size: 18px;
+  }
+  .inspector .details p {
+    font-size: 11px;
+  }
+  .inspector .details .facts {
+    gap: 6px;
+    font-size: 12px;
+  }
+  .tile .miniature {
+    width: 35px;
+  }
+  .tile .role {
+    font-size: 10px;
+  }
+  .inspector.construction .plans {
+    gap: 4px;
+  }
+  .tile .costs svg {
+    display: none;
+  }
+  .panel .utilities .action svg {
+    display: none;
+  }
+  .panel .shortcut > span:last-child {
+    display: none;
+  }
+  .panel .shortcut .miniature {
+    width: min(6vw, 66px);
+  }
+  .identity .miniature {
+    width: 41px;
+  }
+  .battle .bottom .map {
+    width: 175px;
+    height: 141px;
+  }
+  .panel .utilities > span {
+    font-size: 11px;
+  }
+  .panel .utilities .action {
+    font-size: 12px;
+  }
+  .panel .utilities .action em {
+    font-size: 11px;
+  }
+}
+@media (max-width: 1080px) {
+  .battle .rightStack {
+    width: 154px;
+  }
+  .inspector .details {
+    width: 165px;
+  }
+  .panel button.tile {
+    padding: 3px;
+  }
+  .tile strong {
+    font-size: 14px;
+  }
+  .plans .tile .role {
+    display: none;
+  }
+  .panel .heroName svg,
+  .panel .ability em,
+  .stats em,
+  .weather em {
+    display: none;
+  }
+  .panel .heroName,
+  .panel .ability {
+    font-size: 13px !important;
+    gap: 2px !important;
+  }
+  .panel button.face .portrait {
+    width: 34px;
+  }
+  .panel.hero {
+    gap: 1px;
+  }
+  .panel .trainingCards .tile .role {
+    font-size: 10px;
+  }
+  .utilities > span {
+    display: none;
+  }
+  .inspector .details .identity {
+    gap: 5px;
+  }
+  .inspector .details .facts svg {
+    display: none;
+  }
+}
+@media (max-width: 940px) {
+  .battle .bottom .map {
+    width: 151px;
+    height: 119px;
+  }
+  .battle .rightStack {
+    width: 125px;
+  }
+  .battle .inspector {
+    padding: 8px;
+  }
+  .panel .tile .miniature {
+    width: 32px;
+  }
+  .battle .details {
+    width: 142px;
+  }
+  .panel .plans .tile {
+    flex-direction: column;
+    gap: 0;
+    justify-content: center;
+  }
+  .battle .plans .tile .miniature {
+    width: 29px;
+  }
+  .plans .tileText {
+    text-align: center;
+  }
+  .battle .plans .tile .costs {
+    justify-content: center;
+    margin: 0;
+    font-size: 11px;
+  }
+  .panel .ability svg {
+    display: none;
+  }
+  .battle .details p {
+    line-height: 1.2;
+  }
+  .shortcuts {
+    gap: 3px;
+  }
+  .battle .shortcut strong {
+    font-size: 12px;
+  }
+}
+@media (max-width: 810px) {
+  .battle .inspector {
+    width: 100%;
+  }
+  .battle .bottom .map,
+  .battle .rightStack {
+    position: absolute;
+    bottom: calc(var(--dock) + 6px);
+  }
+  .battle .rightStack {
+    right: 0;
+    height: auto;
+  }
+  .planning .rightStack,
+  .planning .bottom .map {
+    bottom: calc(var(--plans) + 6px);
+  }
+  .battle .bottom .map {
+    width: 116px;
+    height: 94px;
+  }
+  .battle .inspector .details {
+    width: 30%;
+  }
+  .battle .rightStack .hero {
+    display: none;
+  }
+}

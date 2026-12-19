@@ -1,0 +1,418 @@
+.battle {
+  --gap: 12px;
+  --dock: clamp(145px, 19vh, 192px);
+  font-size: 14px;
+}
+.landscape,
+.overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.hud {
+  position: absolute;
+  pointer-events: none;
+}
+.panel,
+.hud button {
+  pointer-events: auto;
+}
+.panel {
+  backdrop-filter: blur(12px);
+}
+.panel button {
+  font-size: 14px;
+  padding: 7px 10px;
+  border: none;
+  background-color: transparent;
+}
+.topBar,
+.stats,
+.stats span,
+.topActions,
+.time,
+.weather,
+.bottom,
+.hero,
+.heroName,
+.ability,
+.relays,
+.inspector {
+  display: flex;
+  align-items: center;
+}
+.topBar {
+  inset: var(--gap) var(--gap) auto;
+  justify-content: space-between;
+}
+.topBar .panel {
+  min-height: 56px;
+  padding: 6px 10px;
+  gap: 9px;
+}
+.topBar svg,
+.ability svg,
+.heroName svg,
+.relays svg,
+.idle svg {
+  width: 18px;
+  height: 18px;
+  color: var(--brass);
+}
+.stats span,
+.time,
+.weather {
+  font: 600 20px var(--cond);
+  gap: 8px;
+}
+.stats span,
+.topActions button {
+  border-left: 1px solid var(--line);
+  padding: 3px 13px;
+}
+.stats b {
+  font: 600 19px var(--cond);
+  letter-spacing: 1px;
+}
+.stats em,
+.time em,
+.weather em {
+  font: 400 12px 'IBM Plex Sans';
+  color: #bdd1df;
+}
+.panel.time {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 7px 20px;
+  letter-spacing: 0.8px;
+}
+.weather div {
+  line-height: 1;
+}
+.weather em {
+  display: block;
+  margin-top: 3px;
+}
+.panel.topActions button {
+  padding: 8px 12px;
+}
+.mission {
+  top: calc(70px + var(--gap));
+  left: var(--gap);
+  width: 251px;
+  font-size: 13px;
+}
+.mission .panel {
+  padding: 14px 16px;
+  line-height: 1.42;
+}
+.mission .relays {
+  margin-top: 10px;
+  justify-content: space-between;
+}
+.mission .relays button {
+  font-size: 12px;
+  gap: 5px;
+  padding: 2px 0;
+}
+.relays svg {
+  width: 14px;
+  color: inherit;
+}
+.mission .idle {
+  margin-top: 8px;
+  padding: 9px 14px;
+}
+.notice {
+  bottom: calc(var(--dock) + var(--gap) * 2);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 11px 22px;
+  color: #ffe1a8;
+  white-space: nowrap;
+  max-width: 96vw;
+  overflow: hidden;
+}
+.bottom {
+  bottom: var(--gap);
+  left: var(--gap);
+  right: var(--gap);
+  gap: var(--gap);
+  align-items: stretch;
+  justify-content: space-between;
+}
+.bottom .map {
+  position: relative;
+  padding: 8px;
+  height: var(--dock);
+  aspect-ratio: 4/3;
+}
+.map canvas {
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  background: #16262e;
+}
+.map svg {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  pointer-events: none;
+}
+.inspector {
+  flex: 1;
+  max-width: 940px;
+  height: var(--dock);
+  padding: 12px;
+  gap: 12px;
+}
+.details {
+  width: 26%;
+  padding: 4px 12px;
+  flex: none;
+}
+.details p,
+.hints p {
+  font-size: 12px;
+  line-height: 1.32;
+  margin: 5px 0 0;
+}
+.details strong,
+.hints {
+  font: 600 19px var(--cond);
+}
+.details b {
+  font-size: 12px;
+  color: #ffcf85;
+}
+.commands {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 5px;
+  height: 100%;
+  flex: 1;
+}
+.panel .action {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: #7da7bd0e;
+  gap: 4px;
+  min-width: 0;
+  font: 500 15px/1.1 var(--cond);
+  padding: 3px;
+  border: 1px solid var(--line);
+}
+.action span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.action svg {
+  color: var(--brass);
+}
+.action em {
+  position: absolute;
+  right: 5px;
+  top: 4px;
+  font: 500 12px var(--cond);
+  color: #b1c6d2;
+}
+.hints {
+  grid-column: span 5;
+  align-self: center;
+  text-align: center;
+}
+.hints p {
+  font-family: 'IBM Plex Sans';
+}
+.rightStack {
+  width: clamp(207px, 18vw, 283px);
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  gap: 9px;
+}
+.rightStack .gold {
+  height: 36%;
+  position: relative;
+}
+.build em {
+  position: absolute;
+  right: 16px;
+  font-size: 14px;
+  opacity: 0.7;
+}
+.hero {
+  flex: 1;
+  padding: 9px;
+  gap: 6px;
+  justify-content: center;
+}
+.panel button.face {
+  position: relative;
+  padding: 0;
+  border: 1px solid #edc68c;
+}
+.hero .portrait {
+  width: clamp(48px, 7.6vh, 89px);
+}
+.face b {
+  position: absolute;
+  bottom: -4px;
+  left: -4px;
+  background: #132534;
+  color: #ffce88;
+  border: 1px solid;
+  padding: 1px 6px;
+}
+.hero > div {
+  display: grid;
+  gap: 4px;
+}
+.panel .ability,
+.panel .heroName {
+  gap: 5px;
+  padding: 5px;
+  font: 600 16px var(--cond);
+  white-space: nowrap;
+}
+.panel .ability {
+  border: 1px solid #e0b17580;
+  color: var(--brass);
+}
+.ability em {
+  font-size: 11px;
+  padding: 0 3px;
+  border: 1px solid;
+}
+.doctrine p {
+  margin-bottom: 0;
+}
+@media (max-width: 1250px), (max-height: 760px) {
+  .battle {
+    --gap: 7px;
+    --dock: 143px;
+  }
+  .inspector {
+    padding: 8px;
+    gap: 4px;
+  }
+  .details {
+    padding: 0 5px;
+  }
+  .details p {
+    font-size: 11px;
+  }
+  .stats span {
+    padding: 2px 6px;
+  }
+  .panel .action {
+    font-size: 13px;
+  }
+  .panel .action svg {
+    width: 17px;
+  }
+  .hero .portrait {
+    width: 50px;
+  }
+  .action em {
+    font-size: 11px;
+    right: 2px;
+  }
+  .panel .time {
+    padding: 6px 9px;
+  }
+  .stats .homeBtn b {
+    display: none;
+  }
+}
+@media (max-width: 980px) {
+  .details,
+  .stats em,
+  .time em,
+  .weather em {
+    display: none;
+  }
+  .rightStack {
+    width: 155px;
+  }
+  .heroName svg,
+  .ability em,
+  .hero .heroName {
+    display: none;
+  }
+  .panel .ability {
+    font-size: 13px;
+    white-space: normal;
+  }
+  .panel .action svg {
+    margin-right: 8px;
+  }
+  .battle {
+    --dock: 134px;
+  }
+  .topBar .panel {
+    gap: 2px;
+  }
+  .panel.topActions button {
+    padding: 5px 8px;
+  }
+  .panel.stats {
+    padding: 4px;
+  }
+  .stats span {
+    font-size: 15px;
+  }
+  .bottom {
+    flex-wrap: wrap;
+  }
+  .panel .action {
+    font-size: 12px;
+  }
+}
+@media (max-width: 740px) {
+  .stats span:nth-child(4),
+  .topBar .homeBtn,
+  .weather div,
+  .rightStack .hero {
+    display: none;
+  }
+  .rightStack {
+    position: absolute;
+    right: 0;
+    bottom: 145px;
+  }
+  .hud.mission {
+    width: 204px;
+  }
+  .topBar .time {
+    left: 49%;
+  }
+  .notice {
+    bottom: 210px;
+    white-space: normal;
+  }
+  .inspector {
+    min-width: 250px;
+  }
+  .bottom .map {
+    width: 26vw;
+    height: auto;
+    max-height: 125px;
+  }
+  .topActions svg {
+    width: 14px;
+  }
+  .stats svg {
+    display: none;
+  }
+  .panel.topActions button {
+    padding: 4px;
+  }
+}

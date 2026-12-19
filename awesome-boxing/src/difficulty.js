@@ -1,0 +1,66 @@
+// The four profiles share the same punch reach and collision rules.
+// Delays are in seconds. Incoming damage and stamina recovery affect only
+// the human boxer, so changing level never alters the controls.
+export const levels = [
+  {
+    name: 'Easy',
+    description: 'Single punches, lighter hits and faster recovery.',
+    think: 0.46,
+    opening: 1.58,
+    cooldown: 1.75,
+    pressure: 0.37,
+    defense: 0.1,
+    pace: 1.37,
+    damage: 0.48,
+    recovery: 1.48,
+    movement: 0.68,
+    shockDecay: 8.1,
+  },
+  {
+    name: 'Rookie',
+    description: 'A patient opponent who leaves openings.',
+    think: 0.33,
+    opening: 1.08,
+    cooldown: 0.89,
+    pressure: 0.34,
+    defense: 0.27,
+    pace: 1.2,
+    damage: 0.74,
+    recovery: 1.21,
+    movement: 0.83,
+    shockDecay: 6.8,
+  },
+  {
+    name: 'Contender',
+    description: 'Full power with counters and changes of pace.',
+    think: 0.245,
+    opening: 0.7,
+    cooldown: 0.47,
+    pressure: 0.32,
+    defense: 0.48,
+    pace: 1.05,
+    damage: 1,
+    recovery: 1,
+    movement: 0.95,
+    shockDecay: 5.5,
+  },
+  {
+    name: 'Champion',
+    description: 'Fast combinations and aggressive counters.',
+    think: 0.158,
+    opening: 0.48,
+    cooldown: 0.23,
+    pressure: 0.41,
+    defense: 0.69,
+    pace: 1,
+    damage: 1,
+    recovery: 1,
+    movement: 1,
+    shockDecay: 4.8,
+  },
+]
+export const difficultyIndex = (name) =>
+  Math.max(
+    0,
+    levels.findIndex((level) => level.name === name),
+  )

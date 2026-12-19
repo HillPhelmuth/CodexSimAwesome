@@ -1,0 +1,153 @@
+@import '@fontsource-variable/nunito-sans';
+@import '@fontsource/space-grotesk/700.css';
+@import '@fontsource/fugaz-one/400.css';
+:root {
+  font-family: 'Nunito Sans Variable', sans-serif;
+  color: #f7f7ff;
+  font-weight: 700;
+  background: #16172d;
+  font-size: 14px;
+  --cyan: #51e8e4;
+  --green: #61ecac;
+  --gold: #ffd262;
+  --pink: #ff7896;
+  --muted: #b5bdd7;
+  --line: #ffffff20;
+  --surface: #242842;
+  --top: 74px;
+  --dock: 94px;
+  --edge: 18px;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+  user-select: none;
+}
+div,
+main,
+nav,
+header,
+button,
+span {
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+input,
+select {
+  font-family: inherit;
+  color: inherit;
+  font-weight: inherit;
+  font-size: inherit;
+}
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0;
+  transition:
+    background 0.16s,
+    transform 0.14s,
+    color 0.16s;
+}
+button:hover {
+  color: var(--cyan);
+}
+button:active {
+  transform: scale(0.95);
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 1px;
+}
+input,
+select {
+  min-width: 0;
+  max-width: 100%;
+  background: #141731;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  accent-color: var(--cyan);
+}
+input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+input[type='range'] {
+  padding: 0;
+}
+svg {
+  flex-shrink: 0;
+}
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+b,
+strong {
+  font-weight: 900;
+}
+small {
+  font-weight: 900;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 1.05px;
+  color: var(--muted);
+}
+em {
+  font-style: normal;
+  color: var(--muted);
+}
+p {
+  font-size: 13px;
+  color: #c8cfe7;
+  line-height: 1.53;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #686d96 transparent;
+}
+.sr {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.cyan {
+  color: var(--cyan);
+}
+.green {
+  color: var(--green);
+}
+.pink,
+.danger {
+  color: var(--pink);
+}
+.gold {
+  color: var(--gold);
+}

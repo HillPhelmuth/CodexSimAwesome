@@ -1,0 +1,470 @@
+main,
+.stage,
+.vignette,
+.overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.stage canvas {
+  display: block;
+  touch-action: none;
+}
+.overlay,
+.vignette {
+  pointer-events: none;
+}
+.vignette {
+  background:
+    radial-gradient(ellipse at 52% 45%, transparent 44%, #24133d30 100%),
+    linear-gradient(#19263f3d, transparent 21%, transparent 80%, #14153042);
+}
+.panel,
+header {
+  background: linear-gradient(130deg, #222641fa, #151931fa);
+  border: 1px solid #62698c99;
+  box-shadow:
+    0 5px 16px #0b103349,
+    0 2px 2px #0509233f,
+    inset 0 1px #ffffff10;
+  border-radius: 16px;
+}
+header {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--top);
+  display: flex;
+  align-items: center;
+  padding: 0 1.35vw 0 1.5vw;
+  gap: clamp(5px, 1vw, 22px);
+  border-radius: 0;
+  border-width: 0 0 1px;
+  background: linear-gradient(105deg, #201b3a, #121931 48%, #191a35);
+}
+.brand {
+  text-align: left;
+  gap: 9px;
+  padding-right: 1.3vw;
+  height: 70%;
+  border-right: 1px solid var(--line);
+}
+.brand span {
+  font:
+    23px/0.92 'Fugaz One',
+    sans-serif;
+  letter-spacing: 0.35px;
+  transform: rotate(-5deg);
+  color: #ff598d;
+  text-shadow:
+    0 2px #82266b,
+    0 0 14px #ff448975;
+}
+.brand b {
+  display: block;
+  color: #fff4d6;
+  font-size: 20px;
+  letter-spacing: -0.7px;
+  text-shadow:
+    0 2px #2578ad,
+    0 0 12px #48f6ff52;
+  font-weight: 400;
+}
+.brand .art {
+  width: 47px;
+  filter: drop-shadow(0 0 6px #f4539459);
+}
+.stats {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  justify-content: space-evenly;
+}
+.stat {
+  gap: 11px;
+  padding: 5px 1vw;
+  white-space: nowrap;
+  text-align: left;
+  line-height: 1.2;
+  border-radius: 10px;
+}
+.stat:hover,
+.icon:hover,
+.dock:hover {
+  background: #ffffff13;
+}
+.stat > svg {
+  width: 27px;
+  height: 27px;
+  stroke-width: 2.25;
+}
+.stat span {
+  display: grid;
+  gap: 2px;
+}
+.stat strong {
+  font:
+    700 20px/1.1 'Space Grotesk',
+    sans-serif;
+  letter-spacing: -0.48px;
+  color: white;
+  font-variant-numeric: tabular-nums;
+}
+.stat:nth-child(2) strong {
+  color: inherit;
+}
+.stat.clock {
+  padding-left: 1.6vw;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  gap: 10px;
+  color: var(--gold);
+}
+.clock strong {
+  font-size: 17px;
+}
+.speeds,
+.panel .speeds {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  background: #0b1025;
+  padding: 4px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px #ffffff16;
+}
+.icon {
+  width: 36px;
+  height: 36px;
+  position: relative;
+  border-radius: 9px;
+  color: #e5e9ff;
+  flex-shrink: 0;
+}
+.icon.pink {
+  color: var(--pink);
+}
+.icon svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.25;
+}
+.speeds .icon {
+  font-size: 14px;
+  font-weight: 950;
+  width: 35px;
+  height: 33px;
+}
+.speeds .icon svg {
+  width: 15px;
+}
+.icon.active {
+  background: var(--cyan);
+  color: #12233d;
+  box-shadow: 0 0 12px #18ded840;
+}
+.missions,
+.tray {
+  position: absolute;
+  top: calc(var(--top) + var(--edge));
+  left: var(--edge);
+}
+.missions {
+  width: 236px;
+  display: grid;
+  gap: 9px;
+  pointer-events: none;
+}
+.missions > * {
+  pointer-events: auto;
+}
+.mission {
+  padding: 12px 15px 15px;
+}
+.mission .icon,
+.tip .icon {
+  width: 22px;
+  height: 22px;
+}
+.mission .icon svg,
+.tip .icon svg {
+  width: 15px;
+}
+.objective {
+  font-weight: 950;
+  color: var(--cyan);
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 1.1px;
+}
+.task {
+  display: grid;
+  gap: 9px;
+  text-align: left;
+  width: 100%;
+  padding-top: 8px;
+  font-size: 15px;
+}
+.task strong {
+  font-size: 12px;
+  white-space: nowrap;
+  letter-spacing: 0.1px;
+}
+.track {
+  height: 7px;
+  border-radius: 9px;
+  flex: 1;
+  background: #0d1128;
+  display: block;
+  overflow: hidden;
+  box-shadow: 0 1px #ffffff13;
+}
+.track i {
+  background: linear-gradient(90deg, #1acbd7, #68f0ce);
+  border-radius: 7px;
+  display: block;
+  height: 100%;
+  transition: width 0.2s;
+}
+.tip {
+  font-size: 13px;
+  color: var(--gold);
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 11px;
+  font-weight: 850;
+}
+.shortcuts,
+.camera,
+.editing {
+  position: absolute;
+  right: var(--edge);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 15px;
+}
+.shortcuts {
+  top: calc(var(--top) + var(--edge));
+}
+.camera,
+.editing {
+  bottom: var(--edge);
+}
+.editing {
+  right: auto;
+  left: var(--edge);
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2px;
+}
+.editing .icon:last-child {
+  grid-column: span 2;
+  width: auto;
+  background: #ff637615;
+}
+.editing .icon.active:last-child {
+  background: var(--pink);
+  color: #230e28;
+}
+.camera .icon:nth-child(2),
+.shortcuts .icon:nth-child(2) {
+  margin-bottom: 3px;
+}
+.camera .icon:nth-child(2):after,
+.shortcuts .icon:nth-child(2):after {
+  content: '';
+  height: 1px;
+  width: 80%;
+  background: var(--line);
+  position: absolute;
+  bottom: -4px;
+}
+.dot {
+  background: #ff547e;
+  border: 2px solid #21243d;
+  border-radius: 50%;
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  width: 11px;
+  height: 11px;
+}
+.dockWrap {
+  position: absolute;
+  bottom: var(--edge);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 10px;
+}
+nav.panel {
+  display: flex;
+  gap: 3px;
+  padding: 7px 9px;
+  border-radius: 22px;
+  background: linear-gradient(#272b49, #171a34);
+  box-shadow:
+    0 6px 0 #0d1025ab,
+    0 10px 32px #0c093964,
+    inset 0 1px #ffffff36;
+}
+.dock {
+  width: clamp(78px, 6.25vw, 103px);
+  height: 74px;
+  border-radius: 15px;
+  flex-direction: column;
+  gap: 3px;
+  position: relative;
+  font-weight: 850;
+  font-size: 13px;
+}
+.dock:nth-child(5) {
+  margin-left: 13px;
+}
+.dock:nth-child(5):before {
+  position: absolute;
+  content: '';
+  width: 1px;
+  height: 71%;
+  left: -9px;
+  background: #ffffff28;
+}
+.dock .art {
+  width: 41px;
+  height: 41px;
+  filter: drop-shadow(0 3px 1px #0c0b2580);
+  transition: transform 0.2s;
+}
+.dock:hover .art {
+  transform: translateY(-3px) rotate(-4deg);
+}
+.dock.active {
+  background: linear-gradient(#376577, #253d59);
+  color: var(--cyan);
+  box-shadow: inset 0 0 0 1px #5deee890;
+}
+.toolInfo,
+.legend,
+.paused,
+.notice,
+.victory {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  font-size: 13px;
+  padding: 6px 13px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+.toolInfo button {
+  color: var(--muted);
+}
+.toolInfo .icon {
+  width: 23px;
+  height: 23px;
+}
+.legend,
+.paused,
+.notice,
+.victory {
+  position: absolute;
+  top: calc(var(--top) + 15px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-weight: 900;
+  z-index: 2;
+  min-height: 38px;
+}
+.paused {
+  color: var(--gold);
+}
+.paused:active,
+.legend:active {
+  transform: translateX(-50%);
+}
+.legend {
+  top: calc(var(--top) + 63px);
+}
+.legend i {
+  width: 90px;
+  height: 8px;
+  background: linear-gradient(90deg, #ff4541, #ffe939, #2de686);
+  border-radius: 4px;
+}
+.inverse {
+  transform: scaleX(-1);
+}
+.notice {
+  top: auto;
+  bottom: calc(var(--dock) + 82px);
+  pointer-events: none;
+  z-index: 9;
+}
+.notice svg {
+  width: 16px;
+}
+.victory {
+  top: 25%;
+  color: var(--gold);
+  font-size: 17px;
+  padding: 16px 24px;
+}
+@media (max-width: 1240px) {
+  :root {
+    --edge: 12px;
+    --top: 66px;
+  }
+  .stat {
+    gap: 7px;
+    padding: 5px 0.4vw;
+  }
+  .stat > svg {
+    width: 22px;
+  }
+  .stat strong {
+    font-size: 17px;
+  }
+  .stat small {
+    font-size: 9px;
+  }
+  .brand .art {
+    width: 37px;
+  }
+  .brand span {
+    font-size: 20px;
+  }
+  .brand b {
+    font-size: 17px;
+  }
+  header {
+    gap: 0.45vw;
+  }
+  .dock {
+    width: 73px;
+  }
+}
+@media (max-width: 1030px) {
+  .brand .art,
+  .stat > svg {
+    display: none;
+  }
+  .dock {
+    width: 64px;
+    font-size: 12px;
+  }
+  .dock .art {
+    width: 35px;
+  }
+  .stat.clock {
+    padding-left: 7px;
+  }
+}

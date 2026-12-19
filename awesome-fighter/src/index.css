@@ -1,0 +1,132 @@
+@import '@fontsource/anton/latin-400.css';
+@import '@fontsource/press-start-2p/latin-400.css';
+@import '@fontsource/barlow-condensed/latin-600.css';
+@import '@fontsource/barlow-condensed/latin-700.css';
+:root {
+  font-family: 'Barlow Condensed', sans-serif;
+  color: #fff8ec;
+  background: #090714;
+  font-synthesis: none;
+  --gold: #ffcf32;
+  --red: #f74928;
+  --ink: #0a0920;
+  --pixel: 'Press Start 2P', monospace;
+  --display: Anton, Impact, sans-serif;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  text-transform: uppercase;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 0.16em solid white;
+  outline-offset: 0.1em;
+}
+button svg {
+  flex: none;
+}
+h2,
+h3,
+b,
+strong {
+  font-weight: 400;
+}
+h2,
+h3 {
+  font-family: var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+h2 {
+  font-size: 3.3em;
+  line-height: 1.12;
+  font-style: normal;
+  transform: skew(-6deg);
+  text-shadow: 0.07em 0.08em #140623;
+}
+h3 {
+  font-size: 1.9em;
+}
+small {
+  font: 0.89em var(--pixel);
+  color: var(--gold);
+  text-transform: uppercase;
+  line-height: 1.6;
+}
+em {
+  font-style: normal;
+  color: var(--gold);
+}
+#root {
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.game {
+  width: 100vw;
+  height: 100dvh;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  font-size: min(1vw, 1.78dvh);
+  background: #09081a;
+  container-type: size;
+}
+svg {
+  width: 1.25em;
+  height: 1.25em;
+  stroke-width: 2.35;
+}
+input[type='range'],
+input[type='checkbox'] {
+  accent-color: var(--gold);
+}
+input[type='checkbox'] {
+  width: 1.05em;
+  height: 1.05em;
+}
+input:not([type]),
+select {
+  background: #1a1833;
+  border: 1px solid #605879;
+  border-radius: 0.16em;
+  padding: 0.33em 0.6em;
+}
+p {
+  font-size: 1.4em;
+  line-height: 1.27;
+  color: #d8d6e7;
+}
+::selection {
+  color: #09081b;
+  background: var(--gold);
+}

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>63Astra Games</title>
+    <link rel="icon" href="/astra.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="./"><img src="astra.svg" alt="" />63ASTRA <span>GAMES</span></a>
+        <nav>
+          <button id="all" aria-pressed="true" data-icon="grid">Library</button
+          ><button id="saved" aria-pressed="false" data-icon="heart">Favorites</button>
+        </nav>
+        <button id="random" data-icon="shuffle">Surprise me</button>
+      </div>
+    </header>
+    <main class="wrap">
+      <section id="hero" aria-label="Featured games">
+        <img id="art" alt="" fetchpriority="high" />
+        <div class="copy">
+          <strong data-icon="bolt">Featured game</strong>
+          <div aria-live="polite">
+            <h1></h1>
+            <p id="desc"></p>
+          </div>
+          <div class="actions">
+            <a id="play" data-icon="play">Play now</a><button id="like" data-icon="heart"></button>
+          </div>
+        </div>
+        <div id="dots"></div>
+        <div class="arrows">
+          <button aria-label="Previous game" id="prev" data-icon="arrow"></button
+          ><button aria-label="Next game" id="next" data-icon="arrow"></button>
+        </div>
+      </section>
+      <div class="heading">
+        <h2>All games</h2>
+        <span id="count"></span>
+        <label data-icon="filter"
+          ><select aria-label="Filter by genre">
+            <option value="">All genres</option>
+          </select></label
+        >
+      </div>
+      <div id="grid"></div>
+      <p id="empty" hidden></p>
+    </main>
+    <section id="player" hidden>
+      <div>
+        <a id="exit" data-icon="arrow">Library</a><b></b><small></small
+        ><button id="full" data-icon="full">Fullscreen</button>
+      </div>
+      <div id="screen"></div>
+    </section>
+  </body>
+</html>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 369" fill-rule="evenodd">
+ <defs>
+   <linearGradient id="ink" x2="0" y2="1">
+    <stop stop-color="#ffeed0"/><stop offset=".55" stop-color="#f5deb9"/><stop offset="1" stop-color="#b39070"/>
+   </linearGradient>
+   <filter id="distress" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency=".38 .3" numOctaves="4" result="noise"/>
+    <feColorMatrix type="saturate" values="0" in="noise"/>
+    <feComponentTransfer result="holes"><feFuncR type="linear" slope="6" intercept="-1.22"/><feFuncG type="linear" slope="6" intercept="-1.22"/><feFuncB type="linear" slope="6" intercept="-1.22"/></feComponentTransfer>
+    <feComposite operator="in" in="holes" in2="SourceGraphic"/>
+    <feBlend mode="multiply" in2="SourceGraphic" result="speckle"/>
+    <feDisplacementMap in="speckle" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+   </filter>
+   <path id="r" d="M-4 0H68L93 19V62L73 77L93 128L108 147L60 136L40 82H34V126L44 136H-4L5 124V12ZM34 16V65L61 55V25L52 16Z"/>
+   <path id="e" d="M-3 0H85V42L68 17H34V58H52L68 43V91L52 77H34V119H68L86 95V136H-3L6 124V12Z"/>
+   <path id="s" d="M24 0H92V46L73 17H39L33 25V42L93 75V113L69 136H4V90L24 119H57L64 110V94L4 61V20Z"/>
+   <path id="wing" d="M9 62L145 78L161 94L55 78ZM62 87L157 101L164 112L92 101ZM104 109L164 119L167 129L123 121Z"/>
+ </defs>
+ <g fill="url(#ink)" filter="url(#distress)">
+   <use href="#wing"/><use href="#wing" transform="translate(760) scale(-1 1)"/>
+   <g transform="translate(187 18) scale(1.066 1)">
+    <path d="M-14 -6L55 0L43 13V123L53 136H-2L9 123V15Z"/>
+    <use href="#r" x="57"/>
+    <path d="M185 0H239L260 19V114L239 136H184L162 115V20ZM193 24V112L201 119H220L229 112V24L220 16H201Z"/>
+    <path d="M262 0H304L342 76V13L331 0L383 -7L366 15V135H337L294 55V123L303 136H261L271 124V14Z"/>
+   </g>
+   <g transform="translate(20 163)">
+    <path d="M-18 -8L46 0L38 13L57 103L75 13L64 0H114L103 14L65 151L40 192L44 152L6 13Z"/>
+    <use href="#e" x="111"/><use href="#s" x="206"/>
+    <path d="M301 0H379L404 21V71L382 91H345V126L356 136L312 167V14ZM345 17V74H361L371 65V26L361 17Z"/>
+    <use href="#e" x="414"/><use href="#r" x="514"/>
+    <path d="M636 0L733 -7L706 19V49L687 17H652L646 25V42L706 75V113L679 136H652L667 184L616 136V90L636 119H669L677 110V94L617 61V20Z"/>
+   </g>
+ </g>
+</svg>

@@ -1,0 +1,141 @@
+@import '@fontsource/anton/latin-400.css';
+@import '@fontsource/barlow-condensed/latin-500.css';
+@import '@fontsource/barlow-condensed/latin-600.css';
+@import '@fontsource/barlow-condensed/latin-700.css';
+@import '@fontsource/barlow-condensed/latin-800.css';
+:root {
+  --red: #f42c35;
+  --white: #f8f7f4;
+  --muted: #bfc1c7;
+  --side: 6.15vw;
+  --display: 'Anton', Impact, sans-serif;
+  --type: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  font: 600 clamp(16px, 2.23vh, 24px) var(--type);
+  background: #07080b;
+  color: var(--white);
+  color-scheme: dark;
+  user-select: none;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+button,
+input {
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+  accent-color: var(--red);
+}
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-transform: uppercase;
+  line-height: 1.05;
+  letter-spacing: 0.055em;
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  transition:
+    color 0.15s,
+    background-color 0.15s,
+    transform 0.15s;
+}
+button:disabled {
+  cursor: default;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 4px;
+}
+svg {
+  width: 1.13em;
+  height: 1.13em;
+  stroke-width: 1.9;
+}
+small,
+.tag,
+.details,
+.match,
+.hints {
+  display: flex;
+  align-items: center;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+small {
+  color: var(--muted);
+  font-size: 0.8em;
+  letter-spacing: 0.14em;
+  font-weight: 700;
+}
+p {
+  font-weight: 500;
+  color: #c6c8cf;
+  line-height: 1.4;
+  margin: 1rem 0;
+}
+kbd {
+  font: 600 0.9rem var(--type);
+  display: inline-grid;
+  place-items: center;
+  padding: 0.14em 0.36em;
+  border: 1px solid #ffffff56;
+  border-radius: 4px;
+  color: #efefef;
+}
+kbd svg {
+  width: 0.83em;
+  height: 0.89em;
+  stroke-width: 2.2;
+}
+.app,
+.stage,
+main {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.app {
+  background:
+    linear-gradient(90deg, #0304056e, transparent 55%),
+    linear-gradient(0deg, #050509ed 0%, transparent 24%, transparent 73%, #03040a29 100%),
+    url(/media/cover.png) center 36% / cover;
+}
+.stage {
+  visibility: hidden;
+  background: #030406;
+}
+.stage.visible {
+  visibility: visible;
+  filter: contrast(1.025) saturate(0.83);
+}
+.id0 {
+  --corner: var(--red);
+}
+.id1 {
+  --corner: #428bfa;
+}
+h2,
+h3,
+.round {
+  font: 400 2.8rem/1.12 var(--display);
+  text-transform: uppercase;
+  transform: skew(-7deg);
+  letter-spacing: 0.015em;
+}
+h2 {
+  margin: 0.58rem 0 1.26rem;
+}
+h3 {
+  font-size: 1.68rem;
+}
