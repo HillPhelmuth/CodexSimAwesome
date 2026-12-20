@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, cpSync, mkdirSync, readFileSync, rmSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
-const games = ['fighter', 'rts', 'boxing', 'shooter', 'tycoon', 'racing']
+const games = ['fighter', 'rts', 'boxing', 'shooter', 'tycoon', 'racing', 'towers']
 const output = 'dist'
 rmSync(output, { recursive: true, force: true })
 cpSync('site', output, { recursive: true })
@@ -22,6 +22,7 @@ for (const id of games) {
     const source = join(entry.parentPath, entry.name)
     const path = source.slice(dir.length + 1)
     if (path === 'favicon.svg' && id !== 'rts') continue // unused Vite defaults
+    if (id === 'towers' && path === 'Awesome-Towers.html') continue // standalone offline edition
     const target = path === 'index.html' ? join(output, id, path) : join(output, path)
     if (existsSync(target) && !readFileSync(target).equals(readFileSync(source))) {
       throw new Error('Asset collision at ' + target + ' while adding ' + id)

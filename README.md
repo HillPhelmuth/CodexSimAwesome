@@ -1,12 +1,12 @@
 # GPT-6.3 Astra Games
 
-Six browser games, vibe-coded with GPT-6.3 Astra in Codex. I wrote none of the code and read almost none of it.
+Seven browser games, vibe-coded with GPT-6.3 Astra in Codex. I wrote none of the code and read almost none of it.
 
 **[Play the demo](https://gpt63astra-vibegames.netlify.app/)**
 
 ## How I "developed" them
 
-All six games combined used less than 80% of one week's usage on the ChatGPT Pro plan ($20/mo). Each game went through the same process:
+All seven games combined used just under one week's usage on the ChatGPT Plus plan ($20/mo). Each game went through the same process:
 
 1. **Pick the model.** GPT-6.3 Astra at XHigh reasoning effort.
 2. **Describe the game** in Codex Plan mode (example prompt below).
@@ -37,15 +37,16 @@ Follow-up prompt:
 
 ## The games
 
-All six run in a desktop browser and are best played with a keyboard and mouse.
+All seven run in a desktop browser and are best played with a keyboard and mouse.
 
 | Game | Genre | What you do |
 | --- | --- | --- |
-| [Last Train Rumble](../awesome-fighter) | Fighting | A pixel-art fighter with four characters. Play through Arcade mode alone or share a keyboard with a friend. It has blocks, parries, throws, supers and a training mode. |
-| [Ringside](../awesome-boxing) | Sports | A three-round heavyweight boxing match in 3D against a computer opponent that adapts to you. Throw jabs, hooks and body shots, manage your stamina and direct your cutman between rounds. |
-| [Rimefront](../awesome-rts) | Strategy | A real-time strategy game on a frozen frontier. Gather iron, build walls and towers, train an army and capture heat relays. Win by destroying the rival headquarters or by holding the relays through the final storm. |
-| [Iron Vespers](../awesome-shooter) | Shooter | A fast five-level first-person shooter set in the foundries beneath a cathedral. Dash, grapple, find the colored keys and secrets, then take down the Grand Cantor. |
-| [Neon Midway](../awesome-tycoon) | Simulation | An amusement park tycoon. Place rides, stalls, paths and queues, hire staff, research upgrades and buy land, all while keeping guests happy and the park profitable. |
-| [Awesome Racing](../awesome-racing) | Racing | One-on-one street racing against a rival. Choose from four cars and three routes with changing weather. Damage and tire wear carry over between races. |
+| [Last Train Rumble](./awesome-fighter) | Fighting | A pixel-art fighter with four characters. Play through Arcade mode alone or share a keyboard with a friend. It has blocks, parries, throws, supers and a training mode. |
+| [Ringside](./awesome-boxing) | Sports | A three-round heavyweight boxing match in 3D against a computer opponent that adapts to you. Throw jabs, hooks and body shots, manage your stamina and direct your cutman between rounds. |
+| [Rimefront](./awesome-rts) | Strategy | A real-time strategy game on a frozen frontier. Gather iron, build walls and towers, train an army and capture heat relays. Win by destroying the rival headquarters or by holding the relays through the final storm. |
+| [Iron Vespers](./awesome-shooter) | Shooter | A fast five-level first-person shooter set in the foundries beneath a cathedral. Dash, grapple, find the colored keys and secrets, then take down the Grand Cantor. |
+| [Neon Midway](./awesome-tycoon) | Simulation | An amusement park tycoon. Place rides, stalls, paths and queues, hire staff, research upgrades and buy land, all while keeping guests happy and the park profitable. |
+| [Awesome Racing](./awesome-racing) | Racing | One-on-one street racing against a rival. Choose from four cars and three routes with changing weather. Damage and tire wear carry over between races. |
+| [Awesome Towers](./awesome-towers) | Tower Defense | A solo 3D campaign across five fortresses. Build and fuse defenses, swap heroes between waves, and protect the crystal. |
 
 Last Train Rumble and Rimefront also have online multiplayer, but the demo site only supports local play. Each game's own README covers controls and how to run it.

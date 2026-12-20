@@ -41,6 +41,13 @@ const games = [
     'pass.png',
     'Choose your car and take on a rival across three routes, from desert straights to icy mountain turns.',
   ],
+  [
+    'towers',
+    'Awesome Towers',
+    'Tower Defense',
+    'keep.png',
+    'Build defenses, swap heroes, and protect the crystal through six waves in each of five fortresses.',
+  ],
 ].map(([id, title, genre, image, description]) => ({ id, title, genre, image, description }))
 
 const paths = {
