@@ -98,7 +98,7 @@ const color = `
 vec3 p=skinP;
 float x=abs(p.x);
 float front=smoothstep(.07,.13,p.z);
-if (hide>.5 && p.y>-.142 && x<.15) discard;
+if (hide>.5 && x<.163) discard;
 float dust=grain(floor(p*1700.));
 vec3 rest=p*1000.;
 float headMask=smoothstep(-131.,-88.,rest.y)* (1.-smoothstep(77.,108.,rest.x*sign(rest.x)));

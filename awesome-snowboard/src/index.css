@@ -1,0 +1,268 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  color: #fff;
+  font:
+    500 16px Barlow,
+    Arial,
+    sans-serif;
+  --fire: #ff5c22;
+  --paper: #f5f6f4;
+  --night: #091522;
+  --caps: 'Barlow Condensed', sans-serif;
+  color-scheme: dark;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+}
+canvas,
+main,
+.shade {
+  display: block;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+button {
+  appearance: none;
+  background: none;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s,
+    transform 0.15s;
+}
+button:where(:enabled):hover {
+  color: #ff8250;
+}
+button:where(:enabled):active {
+  transform: translateY(2px);
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid #ffd989;
+  outline-offset: 4px;
+}
+button svg {
+  flex-shrink: 0;
+}
+input {
+  accent-color: var(--fire);
+}
+svg {
+  vertical-align: middle;
+  stroke-width: 1.8;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1,
+h2 {
+  font-family: Anton, sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+h2 {
+  font-size: clamp(34px, 5vh, 62px);
+  margin: 13px 0 25px;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  transform: skew(-6deg);
+  transform-origin: left bottom;
+}
+p {
+  line-height: 1.45;
+  color: #b1c2cf;
+  margin: 12px 0 20px;
+}
+.row,
+.logo,
+header,
+footer,
+.kicker,
+.location,
+.paneltop,
+.hudbottom,
+.hudactions,
+.badge,
+.callout,
+.warning,
+.export {
+  display: flex;
+  align-items: center;
+}
+.row {
+  gap: 12px;
+}
+.grow {
+  flex: 1;
+}
+.divider {
+  height: 19px;
+  width: 1px;
+  background: #ffffff4a;
+  margin: 0 5px;
+}
+.icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+.icon:hover,
+.icon.on {
+  background: #ffffff28;
+  color: #fff;
+}
+.primary,
+.line,
+.choices button,
+.session,
+footer button,
+.back,
+.hudactions button,
+.tools button {
+  font: 600 17px var(--caps);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.primary,
+.line {
+  min-height: 51px;
+  width: 100%;
+  padding: 10px 17px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+}
+.primary {
+  background: var(--fire);
+  color: white;
+  font-weight: 700;
+}
+.primary:hover {
+  background: #ff7747;
+  color: white;
+}
+.line {
+  background: #ffffff0b;
+  border-color: #ffffff21;
+  justify-content: flex-start;
+  margin: 3px 0;
+}
+.line:hover,
+.choices button:where(:enabled):hover,
+.spot:hover {
+  background: #ffffff14;
+  color: white;
+}
+.line svg,
+.primary svg {
+  width: 18px;
+  height: 18px;
+}
+.line small,
+.line svg:last-child:not(:first-child) {
+  margin-left: auto;
+}
+.line small {
+  color: #adb8c5;
+  font-size: 14px;
+}
+.back {
+  margin-top: 20px;
+  color: #c4cfdb;
+}
+.selected,
+.selected:hover {
+  background: #ff5c221c !important;
+  border-color: var(--fire) !important;
+  color: #ff8356 !important;
+}
+.choices {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.choices button {
+  background: #ffffff0a;
+  border: 1px solid #ffffff28;
+  border-radius: 4px;
+  font-size: 15px;
+  letter-spacing: 0.03em;
+  min-height: 38px;
+  padding: 6px 11px;
+  flex: auto;
+}
+.sub {
+  font: 700 15px var(--caps);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  margin: 24px 0 9px;
+  color: #c0cfdf;
+}
+.sub svg {
+  margin-right: 8px;
+  width: 17px;
+}
+.kicker {
+  font: 600 16px var(--caps);
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  gap: 13px;
+}
+.kicker b {
+  display: inline-block;
+  background: var(--fire);
+  width: 34px;
+  height: 3px;
+}
+.kicker span {
+  opacity: 0.6;
+}
+kbd {
+  font:
+    700 12px Barlow,
+    sans-serif;
+  border: 1px solid #ffffff57;
+  border-radius: 4px;
+  padding: 3px 7px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  min-width: 23px;
+}
+header {
+  justify-content: space-between;
+}
+.toast,
+.export {
+  position: fixed;
+  bottom: 18%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 20px;
+  background: #081521ea;
+  border-radius: 5px;
+  font-weight: 700;
+  box-shadow: 0 4px 40px #0003;
+  z-index: 8;
+  gap: 10px;
+  pointer-events: none;
+}

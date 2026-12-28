@@ -109,7 +109,37 @@ for (const executablePath of browsers.length ? browsers : [undefined]) {
       window.fixture.ai.think = 10
       window.fixture.ai.intent = {}
     })
+    // Force both fighters into the pocket and enter high guard while an
+    // incoming cross reaches the player, then roll and switch views twice.
+    await p.evaluate(() => {
+      const g = window.fixture
+      g.f.forEach((f, i) => {
+        f.pos.x = (i - 0.5) * 0.95
+        f.feet = []
+      })
+    })
+    await p.keyboard.down('Space')
+    await p.waitForFunction(() => window.fixture.f[0].guard > 0.92)
+    await p.evaluate(() => {
+      window.fixture.ai.intent = { punch: 1 }
+    })
+    await p.waitForFunction(() => window.fixture.f[0].stats.blocked > 0, null, { timeout: 6000 })
+    await snap('pov-block')
+    await p.keyboard.press('q')
+    await p.waitForFunction(() => window.fixture.f[0].roll > 0.45)
+    await p.keyboard.up('Space')
+    await p.keyboard.press('c')
+    await p.getByText('First person').waitFor()
+    await p.keyboard.press('c')
+    await p.getByText('Broadcast').waitFor()
+    await p.evaluate(() => {
+      window.fixture.resetRing()
+      window.fixture.ai.think = 10
+    })
     const before = await p.evaluate(() => window.fixture.f[0].stats.thrown)
+    await p.keyboard.press('f')
+    await p.waitForFunction(() => window.fixture.f[0].feint > 0.12, null, { timeout: 6000 })
+    assert.equal(await p.evaluate(() => window.fixture.f[0].stats.thrown), before)
     await p.keyboard.press('j')
     await p.keyboard.press('Shift+k')
     await p.keyboard.press('j')
@@ -139,6 +169,29 @@ for (const executablePath of browsers.length ? browsers : [undefined]) {
     await button('Skip').waitFor()
     await p.keyboard.press('Enter')
     await button('Pause').waitFor()
+    // A non-terminal uppercut must allow a safe recovery before combat resumes.
+    await p.waitForFunction(() => window.fixture.phase === 'fight')
+    await p.evaluate(() => {
+      const g = window.fixture
+      g.resetRing()
+      g.ai.think = 30
+      g.f.forEach((f, i) => {
+        f.pos.x = (i - 0.5) * 1.05
+        f.feet = []
+      })
+      g.f[1].shock = 36
+    })
+    await p.keyboard.press('i')
+    await p.getByText(/Knockdown /).waitFor({ timeout: 6000 })
+    await snap('pov-fall')
+    await p.waitForFunction(() => window.fixture.rise != null)
+    await p.keyboard.press('k')
+    assert.ok(
+      await p.evaluate(() => window.fixture.f[0].pos.distanceTo(window.fixture.route.target) < 0.1),
+    )
+    await p.getByText('Back to center').waitFor()
+    await p.waitForFunction(() => window.fixture.phase === 'fight')
+    assert.equal(await p.evaluate(() => window.fixture.f[0].stats.thrown), 1)
     // Put the opponent within reach of a deciding cross. Run contact, the fall,
     // count and replay through the same rendering path as a normal bout.
     await p.waitForFunction(() => window.fixture.phase === 'fight')

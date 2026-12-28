@@ -25,6 +25,7 @@ import {
 } from 'lucide-react'
 import { runtime, readPrefs, defaults } from './runtime.js'
 import { levels } from './difficulty.js'
+import { eyeTime } from './presentation.js'
 import { roster } from './roster.js'
 import './App.css'
 
@@ -44,6 +45,7 @@ const buttons = [
   ['Jab / Cross', 'J  K', 'X  Y'],
   ['Hook / Uppercut', 'U  I', 'A  B'],
   ['Target body', 'Hold Shift', 'LT'],
+  ['Feint', 'F', 'Left stick click'],
   ['High guard', 'Space', 'RT'],
   ['Body guard', 'Shift + Space', 'LT + RT'],
   ['Slip left / right', 'Q  E', 'LB  RB'],
@@ -74,8 +76,8 @@ function Controls() {
         </tbody>
       </table>
       <p>
-        Tap jab, cross, jab in quick succession to chain a one-two-one. Hold Shift or LT to target the
-        body. Plant your feet for power, then step out to recover. Pause to change difficulty.
+        Hold high guard and slip to roll under a hook. Back up with your guard high to pull away. Feint
+        to draw a reaction, then change levels. Release guard between exchanges to catch your breath.
       </p>
     </>
   )
@@ -340,11 +342,23 @@ function Hud({ g, s, action }) {
   if (phase === 'count')
     return (
       <>
+        {fp && Math.abs(t - eyeTime) < 0.195 && (
+          <div className="eye-cut" style={{ opacity: clamp(1.24 - Math.abs(t - eyeTime) * 6.4) }} />
+        )}
         <div className="lower">
           <small>{roster[g.down].name}</small>
           <h3>Knockdown &nbsp; {Math.floor(t) + 1}</h3>
         </div>
       </>
+    )
+  if (phase === 'ready')
+    return (
+      <div className="lower">
+        <small>
+          Round {g.round} &nbsp; / &nbsp; {clock(g.remaining)}
+        </small>
+        <h3>Back to center</h3>
+      </div>
     )
   if (phase === 'replay')
     return (

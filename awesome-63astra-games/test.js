@@ -37,15 +37,27 @@ try {
   await page.waitForSelector('#hero:visible')
   await page.selectOption('select', 'Shooter')
   assert.equal(await page.textContent('h3'), 'Iron Vespers')
+  await page.selectOption('select', 'Snowboarding')
+  const snowboard = page.getByRole('link', { name: 'Fall Line Snowboarding' })
+  assert.equal(await snowboard.getAttribute('href'), '#play/snowboard')
+  assert(await snowboard.locator('img').evaluate((image) => image.decode().then(() => image.naturalWidth > 0)))
   await page.selectOption('select', '')
   for (const link of await page.locator('article a').all()) {
     console.log(await link.textContent())
+    const route = await link.getAttribute('href')
     await link.click()
-    await page
-      .frameLocator('iframe')
+    const frame = page.frameLocator('iframe')
+    await frame
       .locator('#root :is(button,canvas):visible')
       .first()
       .waitFor({ timeout: 10000 })
+    if (route === '#play/snowboard') {
+      assert.equal(await page.textContent('#player small'), 'Local modes only')
+      await frame.getByRole('button', { name: 'Local ride' }).waitFor()
+      await frame.getByRole('button', { name: 'Ride now' }).click()
+      await frame.locator('.hud').waitFor({ timeout: 20000 })
+      await frame.locator('canvas:visible').first().waitFor()
+    }
     if (await page.isVisible('#full')) {
       await page.click('#full')
       await page.waitForFunction(() => !!document.fullscreenElement)

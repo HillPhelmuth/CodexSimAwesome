@@ -11,10 +11,10 @@ export const punches = [
   ['CrossRight', 15, 21, 36, 0.32, 7, 11],
   ['HookLeft', 22, 28, 36, 0.43, 9, 13],
   ['UppercutRight', 12, 20, 36, 0.47, 10, 15],
-  ['BodyJabLeft', 14, 21, 32, 0.275, 5, 6],
-  ['BodyCrossRight', 24, 31, 42, 0.345, 8, 10],
-  ['BodyHookLeft', 28, 35, 44, 0.45, 10, 12],
-  ['UppercutRight', 12, 20, 36, 0.49, 11, 13],
+  ['BodyJabLeft', 14, 21, 32, 0.275, 4, 6],
+  ['BodyCrossRight', 24, 31, 42, 0.345, 7, 10],
+  ['BodyHookLeft', 28, 35, 44, 0.45, 9, 12],
+  ['UppercutRight', 12, 20, 36, 0.49, 10, 13],
 ]
 // BVH joint positions were sampled in millimetres, relative to the pelvis.
 function clip(key, frame) {
@@ -47,6 +47,8 @@ function footwork(f, t) {
   const lead = (lateral ? moves.x : moves.z) >= 0 ? 0 : 1
   const targets = [1, -1].map((s, k) => {
     const at = relative(pos, yaw, s * 0.171, 0.086, s * 0.221)
+    at.x = clamp(at.x, -2.99, 2.99)
+    at.z = clamp(at.z, -2.99, 2.99)
     const angle = yaw + (k ? -0.51 : 0.075)
     if (!feet[k]) feet[k] = { at: at.clone(), angle }
     return { at, angle, error: at.distanceTo(feet[k].at) }
@@ -57,21 +59,22 @@ function footwork(f, t) {
     const k = opening ? lead : 1 - lead
     const step = feet[k],
       goal = targets[k]
-    const trigger = speed < 0.13 ? 0.036 : opening ? 0.055 : 0.104
+    const trigger = speed < 0.13 ? 0.048 : opening ? 0.068 : 0.104
     if (goal.error > trigger || Math.abs(wrap(goal.angle - step.angle)) > 0.31) {
       const duration = clamp(0.192 - speed * 0.049, 0.121, 0.179)
       const dir = velocity
         .clone()
-        .multiplyScalar(duration * 1.29)
+        .multiplyScalar(duration * 1.16)
         .addScaledVector(f.stagger, 0.067)
       Object.assign(step, {
         start: t,
         duration,
         from: step.at.clone(),
-        to: goal.at.add(dir.clampLength(0, 0.245)),
+        to: goal.at.clone().add(dir.clampLength(0, 0.229)).clampScalar(-2.99, 2.99),
         initial: step.angle,
         turn: wrap(goal.angle - step.angle),
         lateral,
+        left: moves.x > 0,
         back: moves.z < 0,
       })
       active = k
@@ -81,11 +84,15 @@ function footwork(f, t) {
   const step = feet[active]
   const u = clamp((t - step.start) / step.duration)
   const m = step.lateral
-    ? clip(active ? 'SideStepRight' : 'SideStepLeft', 24 + u * 16)
+    ? clip(step.left ? 'SideStepLeft' : 'SideStepRight', 24 + u * 16)
     : clip(step.back ? 'Retreat' : 'Advance', (step.back ? 40 : 19) + u * 16)
   const lift = clamp(0.91 + m(active ? 17 : 10).y, 0.022, 0.059)
   // Pull a landing back under the hips if the player brakes or reverses.
-  if (u < 0.78 && (speed < 0.25 || step.to.distanceTo(targets[active].at) > 0.45))
+  if (
+    u < 0.67 &&
+    (speed < 0.25 ||
+      moves.dot(step.to.clone().sub(targets[active].at).applyAxisAngle(up, -yaw)) < -0.075)
+  )
     step.to.lerp(targets[active].at, 0.18)
   step.at.copy(step.from).lerp(step.to, ease(u))
   step.at.y += Math.sin(u * Math.PI) * lift
@@ -207,18 +214,48 @@ export function pose(f, t, mode = 'fight') {
   const stride = clip('Walk', 15 + ((t * 30) % 31))
   const slip = f.slip
   const swerve = slip ? clip(slip > 0 ? 'DodgeLeft' : 'DodgeRight', 20 + Math.abs(slip) * 17)(4).x : 0
-  const tilt = slip * 0.241 + swerve * Math.abs(slip) * 0.18
+  // Vary the line of the head independently of the guard. Lean off the
+  // incoming line during the throw and roll out over the other leg.
+  const close = fight ? ease((1.25 - f.range) / 0.32) : 0
+  const rhythm = t * (f.id ? 4.65 : 5.2) + f.id * 2.36
+  const rhythmShift = 0.041 * Math.sin(rhythm) + 0.019 * Math.sin(rhythm * 0.57)
+  const defensive = f.guard * 0.77 + Math.max(0, -f.drive) * 0.43
+  const fake = f.feint
+  const roll = move ? arc(phase, 0.47, 0.71, 1) : 0
+  const line = move ? move.side * (move.shoulders * 0.102 - roll * 0.103) : 0
+  const sway = fight
+    ? (rhythmShift * (1 + 0.42 * defensive) + 0.104 * f.lean - fake * 0.043) * (1 - Math.abs(slip))
+    : 0
+  const tilt = slip * 0.261 + swerve * Math.abs(slip) * 0.18 + sway + line + f.weave * 0.16
+  const weight = f.drive * (1 - close * 0.73)
+  const dip = fight
+    ? 0.016 * (1 - Math.cos(rhythm * 1.65)) + 0.038 * defensive + 0.047 * roll + 0.026 * fake
+    : 0
   const crouch =
-    Math.abs(slip) * 0.081 +
+    Math.abs(slip) * 0.094 +
+    0.238 * f.roll +
+    dip +
+    Math.abs(f.load) * 0.055 +
     (move?.dip ?? 0) +
     fatigue * 0.035 +
     f.low * 0.067 +
     Math.max(0, -torso.y) * 0.54
   const h = walk ? 0.994 + (stride(0).y - 0.87) * 0.65 : sit ? 0.57 : 0.944 + bob - crouch
   const shift = fight ? 0.021 * Math.sin(t * 5.2 + f.id) + support * 0.037 : 0
-  const hip = V(tilt * 0.14 + shift, h, (move?.drive ?? 0) + 0.007 * breath)
-  let twist = -0.53 + 0.04 * Math.sin(t * 5) + torso.x * 2.68
-  let pelvis = -0.408 + shift * 0.94 + torso.x * 0.83
+  const hip = V(
+    tilt * 0.14 + shift + 0.027 * weight,
+    h,
+    (move?.drive ?? 0) + 0.007 * breath + 0.052 * weight + 0.027 * fake - 0.063 * f.pull,
+  )
+  let twist =
+    -0.53 +
+    0.084 * Math.sin(rhythm) +
+    torso.x * 2.68 +
+    tilt * 0.58 -
+    0.21 * fake +
+    0.23 * f.load +
+    0.095 * f.guard
+  let pelvis = -0.408 + shift * 0.94 + torso.x * 0.83 - 0.124 * fake - 0.07 * weight
   if (move) {
     pelvis = mix(pelvis, [-0.681, 0.253, -0.94, 0.33][move.style], move.hips) + move.coil * 0.76
     twist = mix(twist, move.rotation, move.shoulders) + move.coil
@@ -239,21 +276,39 @@ export function pose(f, t, mode = 'fight') {
     .clone()
     .add(
       V(
-        tilt * 0.76,
+        tilt * 0.78,
         0.465 + breath * 0.009 - fatigue * 0.025,
-        0.084 + (move?.drive ?? 0) * 0.53 + f.low * 0.043 + 0.01 * support,
+        0.084 +
+          (move?.drive ?? 0) * 0.53 +
+          f.low * 0.043 +
+          0.01 * support +
+          0.04 * weight +
+          0.012 * Math.sin(rhythm) +
+          0.022 * fake -
+          0.109 * f.pull +
+          0.062 * f.roll,
       ),
     )
     .addScaledVector(torso, 0.79)
   const head = chest
     .clone()
-    .add(V(tilt * 0.25, 0.219 - fatigue * 0.024, 0.097))
+    .add(
+      V(
+        tilt * 0.25,
+        0.219 - fatigue * 0.024 - 0.025 * f.guard - 0.015 * (move?.shoulders ?? 0),
+        0.097 - 0.02 * defensive,
+      ),
+    )
     .addScaledVector(recoil, 0.72)
   const parts = {
     hip,
     chest,
     head,
-    look: head.clone().add(V(recoil.x * 1.55, -0.016 + recoil.y * 1.34 - fatigue * 0.055, 0.32)),
+    look: head
+      .clone()
+      .add(
+        V(recoil.x * 1.55 - tilt * 0.26, -0.016 + recoil.y * 1.34 - fatigue * 0.055 + dip * 0.28, 0.32),
+      ),
     across: V(1, 0, 0).applyAxisAngle(up, twist),
     belt: V(1, 0, 0).applyAxisAngle(up, pelvis),
   }
@@ -283,7 +338,20 @@ export function pose(f, t, mode = 'fight') {
       )
       .addScaledVector(recoil, -0.51)
     hand.y += b(j + 2).y * 0.042 - 0.015 + 0.012 * Math.sin(t * 7 + s)
-    let pole = shoulder.clone().add(V(0.12 * s, -0.31, 0.072))
+    // Shorten the guard in the pocket, leaving a lane between the gloves.
+    hand.z -= loose * close * (left ? 0.126 : 0.071)
+    hand.x += s * loose * close * 0.026
+    hand.y += loose * close * (left ? 0.036 : 0.021)
+    if (s * f.load > 0) {
+      hand.z -= 0.047 * Math.abs(f.load)
+      hand.y -= 0.038 * Math.abs(f.load)
+    }
+    if (left) {
+      hand.z += fake * (0.153 - close * 0.103)
+      hand.y += fake * 0.118
+      hand.x -= fake * 0.065
+    }
+    let pole = shoulder.clone().add(V((0.12 - 0.07 * guard - 0.05 * close) * s, -0.31, 0.072))
     let foot, knee
     if (walk) {
       hand = stride(j + 2).add(hip)
@@ -298,7 +366,19 @@ export function pose(f, t, mode = 'fight') {
       knee = V(s * 0.233, 0.56, 0.42)
       hand = V(s * 0.21, 0.61, 0.49)
     } else {
-      if (active) strikeArm(move, phase, hip, hand, pole, fatigue)
+      if (active) {
+        strikeArm(move, phase, hip, hand, pole, fatigue)
+        // The base turns to follow a circling rival, but once released
+        // a punch keeps its original line through peak extension.
+        if (a.aim) {
+          hand.x += a.aim.x * move.extension
+          hand.y += (a.aim.y - 1.635 + 0.049 * fatigue) * move.extension
+        }
+        hand.applyAxisAngle(up, wrap(a.heading - yaw) * move.extension)
+        // Allow the elbow to flare when there is less space to extend.
+        pole.x += s * close * move.shoulders * 0.103
+        pole.y += move.shoulders * (move.style === 3 ? -0.052 : 0.069)
+      }
       const step = f.feet[left ? 0 : 1]
       const planted = step.start == null ? 1 : 1 - clamp((step.at.y - 0.086) / 0.048)
       let turn = 0,
@@ -336,7 +416,9 @@ export function pose(f, t, mode = 'fight') {
         .add(V(0.16 * s, -0.43, 0.16 * s))
         .addScaledVector(boot, 0.34)
     }
-    const reach = hand.clone().sub(shoulder).clampLength(0, 0.657)
+    // Respect the elbow's flexion limit before solving the arm. Otherwise
+    // a tight guard starts a fall with an already overstretched hinge.
+    const reach = hand.clone().sub(shoulder).clampLength(0.263, 0.657)
     hand.copy(shoulder).add(reach)
     Object.assign(parts, {
       ['shoulder' + k]: shoulder,

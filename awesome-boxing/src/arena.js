@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { eyeTime } from './presentation.js'
+import { drawHands, eyeView, isEyeView } from './firstPerson.js'
 import { auditorium, lightBanks } from './optics.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { gallery } from './gallery.js'
@@ -98,19 +100,15 @@ function ropes(scene) {
     const group = new T.Group()
     group.rotation.y = k * Math.PI * 0.5
     scene.add(group)
+    const cornerPost = new T.Group()
+    cornerPost.rotation.y = group.rotation.y
+    scene.add(cornerPost)
     const post = mat([kits[1], '#a09f9a', kits[0], '#9c9a97'][k], 0.48)
-    const support = mesh(
-      group,
-      new T.CylinderGeometry(0.07, 0.085, 1.56),
-      mat(0x22262c),
-      3.18,
-      0.72,
-      3.18,
-    )
+    mesh(cornerPost, new T.CylinderGeometry(0.07, 0.085, 1.56), mat(0x22262c), 3.18, 0.72, 3.18)
     post.bumpMap = binding
     post.bumpScale = 0.02
     const pad = stitch(
-      group,
+      cornerPost,
       post,
       [
         [-0.68, 0, 0],
@@ -165,7 +163,7 @@ function ropes(scene) {
         // Cull the camera-side rope and its adjoining corner independently.
         // A deformed rope can extend more than 30 cm past the unladen position.
         group.visible = !entering && local.z < 2.64
-        support.visible = pad.visible = local.x < 2.71
+        cornerPost.visible = !entering && (local.x < 2.64 || local.z < 2.64)
         const near = fighters.map((f) => f.pose.chest.clone().applyAxisAngle(up, -group.rotation.y))
         for (let i = 1; i < 24; i++) {
           let force = 0
@@ -548,6 +546,9 @@ export async function stage(element) {
   rim.position.set(-2.5, 3, -3)
   const fill = new T.DirectionalLight(0xffecd8, 0.8)
   scene.add(light, rim, fill, new T.HemisphereLight(0xf6f7ff, 0xc8c2ce, 1.08))
+  scene.traverse((obj) => {
+    if (obj.isLight) obj.layers.enable(1)
+  })
   const soft = paint(128, 128, fade)
   const crowd = stadium(lens.background, stands, soft),
     spray = debris(scene, soft),
@@ -631,9 +632,9 @@ export async function stage(element) {
       light.castShadow = quality > 0.62
       const { phase, f, elapsed: t, player } = game
       runway.visible = phase === 'walk' && t < 6.3
-      const me = f[player],
-        enemy = f[1 - player]
-      const fp = phase === 'fight' && s.camera === 'First person'
+      const me = f[player]
+      const fp = isEyeView(game, s.camera)
+      const view = fp ? eyeView(game, cam.aspect) : null
       let to, from, angle
       const mid = f[0].pose.chest.clone().lerp(f[1].pose.chest, 0.5)
       const dist = f[0].pos.distanceTo(f[1].pos)
@@ -648,15 +649,28 @@ export async function stage(element) {
         from = relative(to, me.yaw, -0.17 + 0.047 * Math.sin(t * 0.49), 0.045, 0.73)
         angle = 40
       } else if (fp) {
-        from = relative(me.pose.head, me.yaw, 0, 0.045, 0.104)
-        to = enemy.pose.head.clone()
-        to.y -= 0.135
-        angle = 68
+        from = view.from
+        to = view.to
+        angle = view.angle
       } else if (phase === 'count' || phase === 'replay') {
         const down = f[game.down]
         to = down.pose.head.clone().lerp(down.pose.hip, 0.68)
         const replay = phase === 'replay'
         from = relative(to, (replay ? -0.54 : 0.35) + t * 0.153, 0.25, replay ? 0.47 : 1.42, 2.85)
+        // Hold the elevated angle, then reveal the neutral corner as the boxer rises.
+        const wide =
+          !replay && !game.out && !game.stop
+            ? T.MathUtils.smoothstep(t, game.getUp - 1.42, game.getUp)
+            : 0
+        if (wide > 0) {
+          to.lerp(mid, wide)
+          const radius = Math.max(3.4, ((dist + 2.35) / cam.aspect) * 1.27)
+          const angle = 0.35 + t * 0.153 + Math.atan2(0.25, 2.85)
+          const endAngle = 0.35 + game.getUp * 0.153 + Math.atan2(0.25, 2.85)
+          const turn = f[0].yaw - Math.PI / 2 + 0.14 - endAngle
+          const pan = angle + wide * (endAngle - angle + Math.atan2(Math.sin(turn), Math.cos(turn)))
+          from = relative(to, pan, 0, 1.42 + 0.3 * wide, 2.86 + (radius - 2.86) * wide)
+        }
         angle = 44
       } else {
         // Tight ringside lens at punching distance, widening to keep both
@@ -668,21 +682,31 @@ export async function stage(element) {
         const tight = 1 - wide
         to = mid
         to.y = 0.982 + 0.319 * tight
-        const offset = (0.34 * Math.sin(game.time * 0.26 + 0.58) + 0.08) * (0.69 + 0.31 * tight)
+        // At infighting range a more side-on view keeps the near glove
+        // from masking the other boxer's face.
+        const offset =
+          (0.34 * Math.sin(game.time * 0.26 + 0.58) + 0.08) *
+          (0.69 + 0.31 * tight) *
+          (0.26 + 0.74 * T.MathUtils.smoothstep(dist, 0.98, 1.25))
         const span = Math.max(1.51 + 1.01 * wide, (dist + 1.28) / cam.aspect)
         const range = Math.max(3.54, 0.86 * dist + 2.56)
         angle = (2 * Math.atan(span / (2 * range)) * 180) / Math.PI
         from = relative(to, f[0].yaw - Math.PI / 2 + offset, 0, -0.083 + 0.22 * wide, range)
       }
-      const key = phase + fp + (phase === 'walk' && t >= 3.15) + (phase === 'walk' && t > 6.3)
+      const key =
+        (phase === 'ready' ? 'fight' : phase) +
+        fp +
+        (phase === 'walk' && t >= 3.15) +
+        (phase === 'walk' && t > 6.3)
       const blend = last !== key || fp ? 1 : 1 - Math.exp(-dt * 10)
       last = key
       cam.position.lerp(from, blend)
       target.lerp(to, blend)
-      cam.near = phase === 'fight' && !fp ? 1.12 : 0.032
+      cam.near = fp ? 0.012 : phase === 'fight' ? 1.12 : 0.032
       cam.fov += (angle - cam.fov) * blend
       cam.updateProjectionMatrix()
       cam.lookAt(target)
+      if (fp) cam.rotateZ(view.roll)
       const azimuth = Math.atan2(cam.position.x - target.x, cam.position.z - target.z)
       fill.position.set(Math.sin(azimuth - 0.43) * 4, 1.2, Math.cos(azimuth - 0.43) * 4)
       rim.position.set(-Math.sin(azimuth + 0.46) * 4, 3.62, -Math.cos(azimuth + 0.46) * 4)
@@ -695,8 +719,16 @@ export async function stage(element) {
         cam.rotateZ((local.x * 0.26 + local.z * 0.14) * pulse)
       }
       kickAge += seconds
+      cam.updateMatrixWorld()
       for (const [i, actor] of [red, blue].entries()) {
-        actor.update(f[i], game.time, fp && i === player, s.blood)
+        actor.update(
+          f[i],
+          game.time,
+          fp && i === player,
+          s.blood,
+          fp ? cam : null,
+          phase === 'count' ? T.MathUtils.smoothstep(t, 0.12, eyeTime) : 0,
+        )
         for (const [j, k] of ['l', 'r'].entries()) {
           const foot = f[i].pose['foot' + k],
             blob = shades[i * 2 + j]
@@ -711,6 +743,7 @@ export async function stage(element) {
       rope(f, cam, dt, phase === 'walk' && t < 6.3)
       lens.render(cam, quality, phase === 'corner' || fp ? 0.016 : phase === 'walk' ? 0.013 : 0.0105)
       renderer.render(scene, cam)
+      if (fp) drawHands(renderer, scene, cam)
     },
     dispose() {
       lens.dispose()

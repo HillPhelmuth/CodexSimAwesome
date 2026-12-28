@@ -37,6 +37,7 @@ export function controller(pad, old = []) {
       strafe: -axis(0),
       body: held(6),
       guard: held(7),
+      feint: press(10),
       slip: press(4) ? 1 : press(5) ? -1 : 0,
       punch: taps[0]?.punch ?? null,
       taps,
@@ -192,6 +193,7 @@ export function runtime(canvas, update, publish) {
     if (screen !== 'play') return
     if (['Space', 'Enter', 'KeyC', ...punches].includes(k)) e.preventDefault()
     if (k === 'KeyC') action('camera')
+    if (k === 'KeyF') queued.feint = true
     if (k === 'Enter') action('skip')
     keys[k] = true
     if (punches.includes(k)) tap(punches.indexOf(k), e.shiftKey || keys.ShiftLeft || keys.ShiftRight)
@@ -219,6 +221,7 @@ export function runtime(canvas, update, publish) {
       if (input.press(0) && game.phase !== 'fight') action('skip')
       else for (const strike of input.move.taps) tap(strike.punch, strike.body)
       if (input.move.slip) queued.slip = input.move.slip
+      if (input.move.feint) queued.feint = true
     } else if (screen !== 'loading') {
       const stick = Math.sign(input.move.forward)
       if (input.press(12) || (stick === 1 && !lastStick)) menu('ArrowUp')

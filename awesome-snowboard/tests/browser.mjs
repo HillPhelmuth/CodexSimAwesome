@@ -1,0 +1,161 @@
+import { chromium } from '@playwright/test'
+import assert from 'node:assert/strict'
+import { existsSync, mkdirSync, mkdtempSync, statSync } from 'node:fs'
+import { preview } from 'vite'
+import process from 'node:process'
+mkdirSync('.cache', { recursive: true })
+process.env.MOUNTAIN_DIR = mkdtempSync('.cache/test-')
+const server = await preview({ preview: { port: 0, host: '127.0.0.1' } })
+const base = 'http://127.0.0.1:' + server.httpServer.address().port
+const browser = await chromium.launch({
+  executablePath:
+    process.env.BROWSER_PATH ||
+    [
+      'C:/Program Files/Google/Chrome/Application/chrome.exe',
+      'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+    ].find(existsSync),
+  args: ['--enable-unsafe-swiftshader'],
+})
+const errors = []
+async function visit(url) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
+  page.setDefaultTimeout(12000)
+  page.on('pageerror', (e) => {
+    if (!errors.length) console.error(e)
+    errors.push(e.message)
+  })
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text())
+  })
+  await page.goto(url)
+  await page.locator('.session .dot:not(.offline)').waitFor()
+  return page
+}
+try {
+  const p = await visit(base)
+  const click = async (label) => p.getByRole('button', { name: label, exact: true }).click()
+  const shot = async (name) => p.screenshot({ path: '.cache/' + name + '.jpg', quality: 94 })
+  await shot('cover')
+  // Reproduce rapid weather changes on the public mountain before creating
+  // a private one. The second client must see every confirmed change too.
+  const climate = (page) => page.locator('.panel .choices').last()
+  const joining = await browser.newPage()
+  // Hold the handshake open so the settings panel has no authoritative weather yet.
+  await joining.routeWebSocket('**/ride', () => {})
+  await joining.goto(base)
+  await joining.getByRole('button', { name: 'Settings' }).click()
+  await joining.getByText('Connecting to the mountain…').waitFor({ timeout: 3000 })
+  assert.equal(await climate(joining).locator('button:disabled').count(), 4)
+  await joining.close()
+  const observer = await visit(base)
+  await observer.getByRole('button', { name: 'Settings' }).click()
+  await click('Settings')
+  for (const name of ['Alpenglow', 'Auto', 'Bluebird', 'Whiteout', 'Alpenglow', 'Auto']) {
+    await climate(p).getByRole('button', { name, exact: true }).click()
+    await p.locator('.toast').filter({ hasText: name }).waitFor({ timeout: 1500 })
+    assert.equal(await climate(p).locator('[aria-pressed="true"]').textContent(), name)
+    for (const page of [p, observer]) {
+      await climate(page).locator('.selected').filter({ hasText: name }).waitFor({ timeout: 1500 })
+    }
+  }
+  await climate(observer).getByRole('button', { name: 'Whiteout' }).click()
+  await climate(p).locator('.selected').filter({ hasText: 'Whiteout' }).waitFor({ timeout: 1500 })
+  assert.equal(await p.locator('.toast').count(), 0)
+  await observer.close()
+  await click('Close')
+  await click('Board room')
+  await p.locator('.panel .line').nth(2).click()
+  await shot('gear')
+  await click('Close')
+  await click('Public mountain')
+  await click('Create private mountain')
+  await p.waitForURL(/mountain=/)
+  const invite = p.url()
+  await click('Close')
+  await click('Settings')
+  await click('Bluebird')
+  await click('Close')
+  await click('Drop points')
+  await p.locator('.spot').nth(3).click()
+  await click('Ride now')
+  await p.locator('.hud').waitFor()
+  await p.waitForTimeout(1100)
+  await p.keyboard.down('d')
+  await p.waitForTimeout(330)
+  await p.keyboard.up('d')
+  await p.keyboard.down('Space')
+  await p.waitForTimeout(420)
+  await p.keyboard.up('Space')
+  await p.waitForTimeout(300)
+  assert.equal(await p.locator('canvas').evaluate((el) => getComputedStyle(el).cursor), 'none')
+  await shot('action')
+  await p.keyboard.press('c')
+  await p.waitForTimeout(380)
+  await shot('helmet')
+  await p.keyboard.press('c')
+  await p.waitForTimeout(380)
+  await shot('chest')
+  await p.keyboard.press('c')
+  await p.waitForTimeout(360)
+  await shot('drone')
+  await p.keyboard.press('f')
+  await p.locator('.editor').waitFor()
+  await click('Orbit')
+  await click('Set keyframe')
+  await p.getByLabel('Scrub run').focus()
+  await p.keyboard.press('End')
+  await click('Drone')
+  await click('Set keyframe')
+  assert.equal(await p.locator('.timeline button').count(), 2)
+  await click('Save replay')
+  await p.getByText('Replay saved to this browser').waitFor()
+  await p.reload()
+  await click('Film room')
+  await p.locator('.panel .line').first().click()
+  await p.locator('.editor').waitFor()
+  assert.equal(await p.locator('.timeline button').count(), 2)
+  await shot('film')
+  const dl = p.waitForEvent('download', { timeout: 30000 })
+  await click('Export video')
+  const file = await dl
+  const path = '.cache/' + file.suggestedFilename()
+  await file.saveAs(path)
+  assert.ok(statSync(path).size > 10000)
+  console.log('Video:', path, statSync(path).size)
+  await click('Exit editor')
+  const q = await visit(invite)
+  await q.getByText('Ride now').click()
+  await q.locator('.hud').waitFor()
+  await click('Ride now')
+  await p.locator('.glass .row').nth(1).filter({ hasText: '2' }).waitFor()
+  await p.waitForTimeout(750)
+  await shot('multi')
+  await q.close()
+  await p.keyboard.press('Escape')
+  await click('Settings')
+  await click('Whiteout')
+  await click('Close')
+  await click('Resume')
+  await p.waitForTimeout(1650)
+  await shot('blizzard')
+  assert.equal(await p.locator('.glass .row').first().textContent(), 'Whiteout')
+  await p.reload()
+  await p.locator('.session .dot:not(.offline)').waitFor()
+  assert.notEqual(await p.locator('canvas').evaluate((el) => getComputedStyle(el).cursor), 'none')
+  await click('Terrain park')
+  await p.locator('.badge').filter({ hasText: 'Switchyard' }).waitFor()
+  await p.keyboard.down('Space')
+  await p.waitForTimeout(580)
+  await p.keyboard.up('Space')
+  await p.keyboard.down('ArrowUp')
+  await p.keyboard.down('Shift')
+  await p.locator('.result').filter({ hasText: 'Nose grab' }).waitFor()
+  await p.keyboard.up('Shift')
+  await p.keyboard.up('ArrowUp')
+  await p.locator('.result').filter({ hasText: 'Stomped' }).waitFor()
+  assert.deepEqual(errors.slice(0, 2), [])
+  console.log('Browser checks passed')
+} finally {
+  await browser.close()
+  await server.close()
+}

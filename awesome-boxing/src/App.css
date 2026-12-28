@@ -736,3 +736,11 @@ table + p {
     padding-inline: 0.91rem;
   }
 }
+
+.eye-cut {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: #08090c;
+  z-index: 4;
+}

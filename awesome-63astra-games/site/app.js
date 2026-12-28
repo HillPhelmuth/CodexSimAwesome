@@ -48,6 +48,20 @@ const games = [
     'keep.png',
     'Build defenses, swap heroes, and protect the crystal through six waves in each of five fortresses.',
   ],
+  [
+    'sniper',
+    'Cold Ridge',
+    'Sniper',
+    'sniper/art/cover.png',
+    'Watch an alpine station from your overlook, pick the courier out of the crowd and make the shot count.',
+  ],
+  [
+    'snowboard',
+    'Fall Line',
+    'Snowboarding',
+    'snowboard/cover.png',
+    'Ride down Kestrel Range, hit jumps and rails in the terrain park, and edit your best runs into films.',
+  ],
 ].map(([id, title, genre, image, description]) => ({ id, title, genre, image, description }))
 
 const paths = {
@@ -149,7 +163,9 @@ function navigate() {
   }
   $('#exit').href = savedOnly ? '#favorites' : '#library'
   $('#player b').textContent = game.title
-  $('#player small').textContent = ['fighter', 'rts'].includes(game.id) ? 'Local modes only' : ''
+  $('#player small').textContent = ['fighter', 'rts', 'snowboard'].includes(game.id)
+    ? 'Local modes only'
+    : ''
   const frame = document.createElement('iframe')
   frame.src = '/' + game.id + '/'
   frame.title = game.title

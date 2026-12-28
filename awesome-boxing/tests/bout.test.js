@@ -127,17 +127,20 @@ test('jointed falls react differently to different punches, with count and recor
   }
   assert.ok(finals[0].distanceTo(finals[1]) > 0.03)
 })
-test('a dazed fighter can stand up and resume, while severe cuts end the bout', () => {
+test('a dazed fighter can stand up and resume', () => {
   const g = boxing()
   g.f[1].shock = 36
   strike(g, 3)
   assert.equal(g.phase, 'count')
   for (let i = 0; i < 1200; i++) g.step()
   assert.equal(g.phase, 'fight')
+})
+test('a clean shot to a severely cut fighter ends the bout by TKO', () => {
+  // Start inside jab range, independent of the AI's exit after a count.
+  const g = boxing()
   for (const eye of g.f[1].eyes) Object.assign(eye, { swelling: 1, cut: 1 })
-  g.ai.think = 2
-  g.ai.intent = {}
   strike(g, 0)
+  assert.equal(g.f[0].stats.landed, 1)
   for (let i = 0; i < 340; i++) g.step()
   assert.equal(g.method, 'TKO')
 })

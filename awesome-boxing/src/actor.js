@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { V, up, clamp } from './pose.js'
 import { groom, croppedHair } from './groom.js'
 import { skin } from './skin.js'
+import { handTarget, armRig } from './firstPerson.js'
 import { joint } from './fall.js'
 import { mat } from './mesh.js'
 import { equipment } from './equipment.js'
@@ -92,7 +93,9 @@ export async function loadActor(scene, id, maps) {
   body.material = skin(body.geometry, base, normal, id, height, maps)
   const u = body.material.userData.uniforms
   const facialHair = groom(body, bones.head, height, id)
-  const kit = equipment(scene, id, maps),
+  const gear = new T.Group()
+  scene.add(gear)
+  const kit = equipment(gear, id, maps),
     eyeCenter = V()
   const orient = (n, q) => {
     const bone = bones[n]
@@ -111,8 +114,17 @@ export async function loadActor(scene, id, maps) {
     }
     orient(n, q)
   }
-  function update(f, time, fp, showBlood) {
-    const p = f.pose
+  const hands = []
+  for (const k of ['l', 'r']) {
+    const glove = kit['glove' + k]
+    scene.add(glove)
+    glove.traverse((o) => hands.push(o))
+  }
+  function update(f, time, fp, showBlood, camera, collapse) {
+    for (const obj of hands) obj.layers.set(fp ? 1 : 0)
+    gear.visible = !fp
+    body.layers.set(fp ? 1 : 0)
+    const p = fp ? armRig(camera, f, collapse) : f.pose
     const back = diff(p.chest, p.hip),
       direction = diff(p.look, p.head).normalize()
     const torso = frame(p.across, back)
@@ -141,7 +153,7 @@ export async function loadActor(scene, id, maps) {
         lower = 'lowerarm_' + k,
         hand = 'hand_' + k
       const sh = at(arm),
-        gl = p['hand' + k]
+        gl = camera && !fp ? handTarget(camera, f, k, false) : p['hand' + k]
       const elbow = joint(
         sh,
         gl,
@@ -167,6 +179,13 @@ export async function loadActor(scene, id, maps) {
           : 0
       glove.scale.set(1 + 0.038 * compression, 1 - 0.093 * compression, 1 + 0.038 * compression)
       glove.position.copy(at(hand)).addScaledVector(fore.normalize(), 0.111)
+      if (camera) {
+        // Preserve the cuff-to-wrist joint. Only correct any remaining
+        // penetration due to reach limits in the skinned rig.
+        glove.position.applyMatrix4(camera.matrixWorldInverse)
+        glove.position.z = Math.min(glove.position.z, fp ? -0.307 : -0.292)
+        glove.position.applyMatrix4(camera.matrixWorld)
+      }
       const thigh = 'thigh_' + k,
         calf = 'calf_' + k,
         foot = 'foot_' + k

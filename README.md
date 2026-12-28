@@ -1,12 +1,12 @@
 # GPT-6.3 Astra Games
 
-Seven browser games, vibe-coded with GPT-6.3 Astra in Codex. I wrote none of the code and read almost none of it.
+Nine browser games, vibe-coded with GPT-6.3 Astra in Codex. I wrote none of the code and read almost none of it.
 
 **[Play the demo](https://gpt63astra-vibegames.netlify.app/)**
 
 ## How I "developed" them
 
-All seven games combined used just under one week's usage on the ChatGPT Plus plan ($20/mo). Each game went through the same process:
+The first seven games combined used just under one week's usage on the ChatGPT Plus plan ($20/mo). Each game went through the same process:
 
 1. **Pick the model.** GPT-6.3 Astra at XHigh reasoning effort.
 2. **Describe the game** in Codex Plan mode (example prompt below).
@@ -37,7 +37,7 @@ Follow-up prompt:
 
 ## The games
 
-All seven run in a desktop browser and are best played with a keyboard and mouse.
+All nine run in a desktop browser. Most are best played with a keyboard and mouse; Fall Line also supports a gamepad.
 
 | Game | Genre | What you do |
 | --- | --- | --- |
@@ -48,5 +48,7 @@ All seven run in a desktop browser and are best played with a keyboard and mouse
 | [Neon Midway](./awesome-tycoon) | Simulation | An amusement park tycoon. Place rides, stalls, paths and queues, hire staff, research upgrades and buy land, all while keeping guests happy and the park profitable. |
 | [Awesome Racing](./awesome-racing) | Racing | One-on-one street racing against a rival. Choose from four cars and three routes with changing weather. Damage and tire wear carry over between races. |
 | [Awesome Towers](./awesome-towers) | Tower Defense | A solo 3D campaign across five fortresses. Build and fuse defenses, swap heroes between waves, and protect the crystal. |
+| [Cold Ridge](./awesome-sniper) | Sniper | A stationary sniper mission in the Swiss Alps. Read the briefing, identify the courier by appearance and behavior, then account for range and wind before you take the shot. |
+| [Fall Line](./awesome-snowboard) | Snowboarding | Ride a continuous 4.6 km mountain descent from six drop points, hit jumps and rails in the terrain park, and edit your runs into films. |
 
-Last Train Rumble and Rimefront also have online multiplayer, but the demo site only supports local play. Each game's own README covers controls and how to run it.
+Last Train Rumble, Rimefront, and Fall Line also have online multiplayer, but the demo site only supports local play. Each game's own README covers controls and how to run it.

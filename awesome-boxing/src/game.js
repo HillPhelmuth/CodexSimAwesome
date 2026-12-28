@@ -1,5 +1,7 @@
-import { V, clamp, relative, pose, blendPose, punches } from './pose.js'
+import { V, clamp, relative, pose, punches, blendPose } from './pose.js'
+import { countRoute, retreat, rise, prepareRestart, approach } from './count.js'
 import { Fall } from './fall.js'
+import { decide } from './tactics.js'
 import { levels } from './difficulty.js'
 import { advanceAttack, reactionState, recover, react } from './exchange.js'
 
@@ -14,6 +16,11 @@ function fighter(id) {
     velocity: V(),
     speed: 0,
     feet: [],
+    range: 1.18,
+    lean: 0,
+    drive: 0,
+    feint: 0,
+    feintTime: 0,
     guard: 0,
     low: 0,
     slip: 0,
@@ -84,7 +91,7 @@ export class Bout {
     this.events = []
     this.energy = 0.16
     this.f = [fighter(0), fighter(1)]
-    this.ai = { think: 0.6, pattern: [], intent: {}, retreat: 0 }
+    this.ai = {}
     this.history = []
     this.tick = 0
     this.transition('walk')
@@ -106,6 +113,15 @@ export class Bout {
       retreat: 0,
       readyAt: this.time + this.tuning.opening,
       pattern: [],
+      plan: null,
+      changeAt: 0,
+      defense: null,
+      pending: null,
+      seen: null,
+      enter: false,
+      counterUntil: 0,
+      commitUntil: 0,
+      fakeAt: this.time + 1,
     })
   }
   random() {
@@ -132,6 +148,11 @@ export class Bout {
         guard: 0,
         low: 0,
         speed: 0,
+        range: 1.18,
+        lean: 0,
+        drive: 0,
+        feint: 0,
+        feintTime: 0,
         attack: null,
         slip: 0,
         slipTime: 0,
@@ -197,63 +218,7 @@ export class Bout {
     }
   }
   think() {
-    const f = this.f[this.cpu],
-      op = this.f[this.player],
-      ai = this.ai,
-      tune = this.tuning
-    ai.think -= dt
-    if (ai.think > 0) return ai.intent
-    const d = f.pos.distanceTo(op.pos),
-      level = this.difficulty
-    const rnd = () => this.random()
-    const last = ai.pattern.at(-1)
-    const repeat = level > 0 && ai.pattern.filter((a) => a === last).length >= 3
-    const risk = op.attack && !op.attack.hit && op.attack.age < op.attack.duration * 0.48
-    const hurt = f.shock > 20 || f.stamina < 23
-    const behind = level >= 2 && f.stats.damage < op.stats.damage - 16
-    const defense = clamp(
-      tune.defense + (repeat ? 0.16 : 0) - f.eyes.reduce((n, e) => n + e.swelling * 0.12, 0),
-    )
-    const input = { forward: d > 1.12 ? 0.79 : d < 0.87 ? -0.48 : 0, strafe: (rnd() - 0.5) * 0.58 }
-    if ((risk || (repeat && rnd() < 0.24)) && rnd() < defense) {
-      if (level && rnd() < 0.28) input.slip = rnd() > 0.5 ? 1 : -1
-      else {
-        input.guard = true
-        input.body = level > 0 && last >= 4
-      }
-    } else if ((hurt && rnd() < 0.61) || ai.retreat > this.time) {
-      input.forward = -0.53
-      input.guard = rnd() < 0.39 + 0.12 * level
-      input.strafe = rnd() < 0.5 ? -0.38 : 0.38
-    } else if (
-      !f.attack &&
-      f.stun <= 0 &&
-      f.stamina > 6 &&
-      d < 1.235 &&
-      this.time >= ai.readyAt &&
-      rnd() < tune.pressure + (behind ? 0.09 : 0) + (level >= 2 && risk ? 0.08 : 0)
-    ) {
-      const basic = hurt || d > 1.08 || (!level && rnd() < 0.68)
-      input.punch = Math.floor(rnd() * (basic ? 2 : 4))
-      input.body =
-        (level > 0 && op.guard > 0.55 && op.low < 0.4 && rnd() < 0.67) || rnd() < 0.13 + 0.035 * level
-      input.forward = d > 1 ? 0.44 : 0.05
-      // Experienced opponents can commit both hands to a short combination.
-      if (level >= 2 && f.stamina > 34 && rnd() < (level === 3 ? 0.47 : 0.14)) {
-        const follow = input.punch % 2 ? (d < 1.04 && rnd() < 0.6 ? 2 : 0) : 1
-        input.taps = [
-          { punch: input.punch, body: input.body },
-          { punch: follow, body: !input.body && rnd() < 0.2 },
-        ]
-      }
-      ai.readyAt = this.time + tune.cooldown * (1 + 0.28 * rnd())
-      if (rnd() < 0.28) ai.retreat = this.time + 0.91
-    }
-    input.forward *= tune.movement
-    input.strafe *= tune.movement
-    ai.think = tune.think * (0.84 + 0.36 * rnd())
-    ai.intent = input
-    return input
+    return decide(this, dt)
   }
   control(f, i) {
     const free = f.stun <= 0
@@ -268,41 +233,63 @@ export class Bout {
       this.emit('swing', { id: f.id, kind: started.kind })
     }
     if (i.slip && f.slipTime <= 0 && free && !f.attack && f.stamina > 5) {
-      f.slipTime = 0.386
+      f.rolling = !!i.guard
+      f.slipTime = f.rolling ? 0.46 : 0.386
       f.slipSide = i.slip
       f.stamina -= 3
     }
+    if (i.feint && free && !f.attack && f.guard < 0.1 && !f.slipTime && !f.feintTime) f.feintTime = 0.31
+    f.load += ((free && !f.attack ? i.load || 0 : 0) - f.load) * 0.18
+    f.feintTime = Math.max(0, f.feintTime - dt)
+    if (f.attack || i.guard || i.slip) f.feintTime = 0
+    const fake = Math.sin(Math.PI * clamp(f.feintTime / 0.31)) ** 2
+    f.feint += (fake - f.feint) * 0.37
     f.slipTime = Math.max(0, f.slipTime - dt)
+    const arc = f.rolling && f.slipTime ? 1 - f.slipTime / 0.46 : 0
+    f.roll = Math.sin(Math.PI * arc) ** 2
+    f.weave = arc ? -f.slipSide * Math.sin(Math.PI * 2 * arc) : 0
+    f.pull += ((i.guard && i.forward < -0.45 && !f.attack && !i.body && free ? 1 : 0) - f.pull) * 0.124
     const shift = clamp(Math.min((0.386 - f.slipTime) / 0.103, f.slipTime / 0.207))
-    f.slip = f.slipTime ? f.slipSide * Math.sin((shift * Math.PI) / 2) : 0
+    f.slip = f.slipTime && !f.rolling ? f.slipSide * Math.sin((shift * Math.PI) / 2) : 0
     f.guard += ((free && i.guard && !f.attack ? 1 : 0) - f.guard) * 0.21
     f.low += ((i.guard && i.body && !f.attack ? 1 : 0) - f.low) * 0.18
     f.stun = Math.max(0, f.stun - dt)
     f.hitAge += dt
     f.shock = Math.max(0, f.shock - dt * (human ? this.tuning.shockDecay : 6.2))
-    if (!f.attack && free)
+    f.winded = Math.max(0, f.winded - dt)
+    if (!f.attack && free && this.time >= f.breatheAt)
       f.stamina = Math.min(
         f.capacity,
-        f.stamina + dt * (13.5 - f.guard * 8.25) * (human ? this.tuning.recovery : 1),
+        f.stamina +
+          dt *
+            (14.7 - f.guard * 6.4) *
+            (1 - 0.62 * clamp(f.winded)) *
+            (human ? this.tuning.recovery : 1),
       )
     f.fatigue = 1 - f.stamina * 0.01
     for (const e of f.eyes) e.flow = Math.max(0, e.flow - dt * 0.006)
     recover(f, dt)
     f.forward = i.forward || 0
     f.strafe = i.strafe || 0
+    // Sit back over the rear leg when retreating or covering. Circling
+    // shifts the chest outside the line before the next step lands.
+    const drive = free ? clamp(f.forward * 0.87 - f.guard * 0.72, -1, 1) : 0
+    f.drive += (drive - f.drive) * 0.092
+    const lean = free ? clamp((i.lean || 0) + f.strafe * 0.74, -1, 1) : 0
+    f.lean += (lean - f.lean) * 0.086
     const v = relative(V(), f.yaw, f.strafe, 0, f.forward)
       .clampLength(0, 1)
       .multiplyScalar(
         (free ? 1 : 0) *
           (f.attack ? (f.attack.kind % 4 === 0 ? 0.82 : 0.48) : 1) *
-          (1.28 - 0.39 * f.fatigue - 0.35 * f.guard),
+          (1.28 - 0.39 * f.fatigue - 0.35 * f.guard - 0.15 * clamp(f.winded)),
       )
     f.velocity.lerp(v, v.lengthSq() > 0.01 ? 0.102 : 0.159)
     f.pos.addScaledVector(f.velocity, dt).addScaledVector(f.stagger, dt)
     f.stagger.multiplyScalar(0.934)
     f.speed = f.velocity.length()
   }
-  strike(f, o, old) {
+  strike(f, o, old, previous) {
     const a = f.attack
     if (!a || a.hit || a.interrupted || a.age / a.duration < 0.17 || a.age / a.duration > 0.54) return
     const k = a.kind % 2 ? 'r' : 'l',
@@ -312,13 +299,22 @@ export class Bout {
     const body = a.kind >= 4,
       def = o.pose
     const aim = body ? def.chest.clone().lerp(def.hip, 0.39) : def.head
+    // Sweep relative to the moving target. A hand already travelling
+    // away from the face cannot score on the way back to guard.
+    const priorAim = body ? previous.chest.clone().lerp(previous.hip, 0.39) : previous.head
+    const start = last.clone().add(aim).sub(priorAim)
+    if (speed.dot(aim.clone().sub(last)) <= 0.018) return
     const block = o.guard > 0.47 && o.low > 0.47 === body
     const barrier = block
       ? [def.handl, def.handr, aim.clone().addScaledVector(relative(V(), o.yaw, 0, 0, 1), 0.133)]
       : []
-    let contact = barrier.map((c) => sweep(last, hand, c, 0.198)).find(Boolean)
+    if (!block && !body && o.attack && !o.attack.interrupted) {
+      const tucked = o.attack.kind % 2 ? def.handl : def.handr
+      if (tucked.y > aim.y - 0.09) barrier.push(tucked)
+    }
+    let contact = barrier.map((c) => sweep(last, hand, c, block ? 0.185 : 0.157)).find(Boolean)
     const blocked = !!contact
-    if (!contact) contact = sweep(last, hand, aim, body ? 0.268 : 0.222)
+    if (!contact) contact = sweep(start, hand, aim, body ? 0.232 : 0.174)
     if (!contact) return
     a.hit = true
     // Limit follow-through at the contact plane while the captured arm returns to guard.
@@ -350,7 +346,8 @@ export class Bout {
       if (body) {
         count(f, 'body')
         o.stamina = Math.max(0, o.stamina - damage * 1.76)
-        o.capacity = Math.max(48, o.capacity - damage * 0.28)
+        o.capacity = Math.max(48, o.capacity - damage * 0.34)
+        o.winded = Math.min(2.4, o.winded + 0.145 * damage)
       } else {
         eye.bruise = clamp(eye.bruise + damage * 0.008)
         eye.swelling = clamp(eye.swelling + damage * 0.0042)
@@ -404,12 +401,17 @@ export class Bout {
       this.down = o.id
       this.stop = o.eyes.some((e) => e.swelling >= 0.995 && e.cut > 0.82) || f.round.downs >= 3
       this.out = o.health <= 0 || f.stats.downs >= 3 || o.shock > 59
-      this.getUp = clamp(4 + f.stats.downs + o.fatigue * 2.6, 5, 9.1)
+      this.route = countRoute(f, o)
+      const path = f.pos.distanceTo(this.route.turn) + this.route.turn.distanceTo(this.route.target)
+      this.getUp = clamp(Math.max(4.9 + f.stats.downs + o.fatigue * 2.6, 3.45 + path / 1.8), 5.9, 9.2)
+      this.matHit = false
+      for (const boxer of this.f) boxer.queue.length = 0
       o.attack = null
       this.fall = new Fall(
         o.pose,
         impulse.clone().multiplyScalar(0.45 * force + 0.55 * reaction),
         contact,
+        { velocity: o.velocity, kind: a.kind, fatigue: o.fatigue },
       )
       this.energy = 1
       this.transition('count')
@@ -449,25 +451,21 @@ export class Bout {
     } else if (this.phase === 'count') {
       const o = this.f[this.down],
         f = this.f[1 - this.down]
+      retreat(this, f, o, dt)
       if (t < 2.5) {
         o.pose = this.fall.step()
+        if (
+          !this.matHit &&
+          (o.pose.hip.y < 0.32 ||
+            o.pose.chest.y < 0.34 ||
+            Math.min(o.pose.kneel.y, o.pose.kneer.y) < 0.123)
+        ) {
+          this.matHit = true
+          this.emit('canvas', { id: o.id })
+        }
         this.record()
       }
       o.hitAge += dt
-      if (f.attack) {
-        f.attack.age += dt
-        if (f.attack.age >= f.attack.duration) f.attack = null
-      }
-      f.velocity.set(0, 0, 0)
-      f.stagger.set(0, 0, 0)
-      recover(f, dt)
-      f.guard = 0
-      if (t > 0.2 && t < 1.92) {
-        const retreat = relative(V(), f.yaw, 0, 0, -1.92).sub(f.pos).clampLength(0, 1.33)
-        f.velocity.copy(retreat)
-        f.pos.addScaledVector(retreat, dt)
-      }
-      f.pose = pose(f, this.time)
       if (this.out || this.stop) {
         if (t >= (this.stop ? 2.6 : 10)) {
           this.method = this.stop ? 'TKO' : 'KO'
@@ -478,24 +476,35 @@ export class Bout {
           this.transition('replay')
         }
       } else {
-        if (t > this.getUp - 1.5) {
-          if (!this.downPose) this.downPose = o.pose
-          o.pose = blendPose(this.downPose, pose(o, this.time), clamp((t - this.getUp + 1.5) / 1.45))
-        }
-        if (t > this.getUp) {
-          this.downPose = null
+        if (t > this.getUp - 2) rise(this, o, f)
+        if (t >= this.getUp) {
           this.fall.free()
           this.fall = null
           o.health = Math.max(o.health, 31)
           o.shock = 0
           o.stamina = Math.max(29, o.stamina)
-          this.resetRing()
-          this.transition('fight')
+          o.fatigue = 1 - o.stamina * 0.01
+          prepareRestart(this)
         }
       }
+    } else if (this.phase === 'ready') {
+      approach(this, dt)
     } else if (this.phase === 'replay') {
-      const frame = this.history[Math.min(this.history.length - 1, Math.floor(t * 15))]
-      if (frame) frame.forEach((data, i) => Object.assign(this.f[i], data))
+      // At half speed, interpolate the 30 Hz history. Never interpolate
+      // an IK bend hint into a physical knee when the ragdoll takes over.
+      const sample = Math.min(this.history.length - 1, t * 15)
+      const index = Math.floor(sample)
+      const blend = sample - index
+      this.history[index]?.forEach((data, i) => {
+        const next = this.history[index + 1]?.[i]
+        const f = this.f[i]
+        Object.assign(f, data)
+        if (next && !!data.pose.bootl === !!next.pose.bootl) {
+          f.pose = blendPose(data.pose, next.pose, blend)
+          if (next.hitAge >= data.hitAge) f.hitAge += (next.hitAge - data.hitAge) * blend
+          f.fatigue += (next.fatigue - data.fatigue) * blend
+        }
+      })
       if (t >= this.history.length / 15) this.transition('result')
     } else if (this.phase === 'fight') {
       this.remaining = Math.max(0, this.remaining - dt)
@@ -505,14 +514,25 @@ export class Bout {
       ai.punch = null
       ai.taps = undefined
       ai.slip = 0
+      ai.feint = false
       const gap = b.pos.clone().sub(a.pos)
-      if (gap.length() < 0.795) {
-        const push = gap
-          .clone()
-          .normalize()
-          .multiplyScalar((0.795 - gap.length()) / 2)
-        a.pos.sub(push)
-        b.pos.add(push)
+      const clearance = 1.035
+      const distance = gap.length()
+      if (distance < clearance) {
+        const normal = distance ? gap.clone().normalize() : relative(V(), a.yaw, 0, 0, 1)
+        const correction = (clearance - distance) / 2
+        a.pos.addScaledVector(normal, -correction).clampScalar(-2.96, 2.96)
+        b.pos.addScaledVector(normal, correction).clampScalar(-2.96, 2.96)
+        // If a rope absorbs one boxer's half, give the other the rest.
+        const remainder = clearance - b.pos.clone().sub(a.pos).dot(normal)
+        if (remainder > 0) {
+          a.pos.addScaledVector(normal, -remainder).clampScalar(-2.96, 2.96)
+          const left = clearance - b.pos.clone().sub(a.pos).dot(normal)
+          b.pos.addScaledVector(normal, left).clampScalar(-2.96, 2.96)
+        }
+        const closing = Math.max(0, a.velocity.clone().sub(b.velocity).dot(normal)) * 0.5
+        a.velocity.addScaledVector(normal, -closing)
+        b.velocity.addScaledVector(normal, closing)
       }
       const old = this.f.map((f) => f.pose)
       for (const f of this.f) {
@@ -520,6 +540,8 @@ export class Bout {
         if (Math.abs(f.pos.x) > 2.96) f.velocity.x = 0
         if (Math.abs(f.pos.z) > 2.96) f.velocity.z = 0
         f.pos.clampScalar(-2.96, 2.96)
+        f.speed = f.velocity.length()
+        f.range = b.pos.distanceTo(a.pos)
         f.yaw = Math.atan2(gap.x, gap.z) + f.id * Math.PI
         f.pose = pose(f, this.time)
         if (f.scuff) {
@@ -527,8 +549,8 @@ export class Bout {
           f.scuff = null
         }
       }
-      this.strike(a, b, old[0])
-      if (this.phase === 'fight') this.strike(b, a, old[1])
+      this.strike(a, b, old[0], old[1])
+      if (this.phase === 'fight') this.strike(b, a, old[1], old[0])
       this.record()
       if (!this.remaining && this.phase === 'fight') this.endRound()
     }
